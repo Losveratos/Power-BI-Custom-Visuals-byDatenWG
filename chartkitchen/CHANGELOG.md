@@ -1,5 +1,33 @@
 # Changelog · ChartKitchen byDatenWG
 
+## 1.57.0.0 (2026-11-22)
+
+**Backlog IBCS-Templates Teil 4: alle 62 Template-Blätter jetzt abbildbar (vorhanden, per Vorlage oder per Konfiguration).
+Neue Schalter stehen standardmäßig aus; bestehende Berichte zeichnen unverändert.**
+
+- **Marimekko (02F, Vorlage C25).** „Zeilendicke nach Zeilensumme“ für 100-%-Balken: jede Zeile so dick wie ihre Summe,
+  Werte in den Segmenten, Summen- und Anteilsspalte, Blockanteil, gemeinsame Beschriftungslinie je Zeile.
+- **Scatter-Zeitpfad mit Quotenstrahlen (07D, 07E, Vorlage C23).** Pfad je Einheit durch die Perioden, Periodenlabels,
+  Start-Ende-Abweichungen Δ X und Δ Y, Strahlen für feste Quoten wie „Umsatz je Mitarbeiter“; gleicher Pixelmaßstab in allen Kacheln.
+- **Blasen mit Kreissegmenten (10E, 10G, Vorlage C24).** Neue Rolle „Blasenanteil“: Segment ab 12 Uhr im Uhrzeigersinn,
+  als Wert oder Quote, Gesamtblase je Kachel, Forecast schraffiert; leerer Anteil zeigt eine helle Blase ohne Segment.
+- **Große Kachel nach Name (13B, 13C, 13D).** „Große Kachel (Gruppenname)“ macht eine beliebige Gruppe doppelt groß, in ihrer
+  Spalte, mit gleichen Pixeln je Einheit wie die übrigen Kacheln, auch in der Ansicht „Nur Abweichungs-Panel“.
+- **Feste Spaltenzahl für Small Multiples (10G als 6 × 4).** Mindestens 110 px je Kachel, sonst weniger Spalten mit Hinweis.
+- **Kein Zoom-Knopf in nicht interaktiver Ausgabe** (Dashboard-Kacheln, Exporte): die Kacheln tragen dort nur ihren Titel.
+- **Demo-Galerie** zeigt alle 14 Chart-Typen.
+
+## 1.56.0.0 (2026-11-22)
+
+**Backlog IBCS-Templates Teil 3. Neue Schalter stehen standardmäßig aus; bestehende Berichte zeichnen unverändert.**
+
+- **Stapel-Blöcke mit Zwischensummen (02A).** Hierarchie Region › Land als Blöcke mit Zwischensumme, Blockanteil, Pfeilen und Zeilenanteil.
+- **Bestand und Fluss, Teil 2 (08E bis 08H).** Letzter Wert statt Summe für Bestände über die Zeit, YTD, „Flüsse vergrößern“ mit Skalenband (08G).
+- **Nur Abweichungs-Panel (13C, 13D).** Jede Kachel zeigt nur ΔØ als Balken oder ΔØ % als Pins auf einer gemeinsamen Skala.
+- **Gestapelte Fläche (08A, Vorlage C07).** Flächen je Serie, Summenlinie mit Punkten, Werte in den Flächen, Seriennamen am Rand.
+- **Kumulierte Linie mit R12 (07C, Vorlage C21).** YTD gegen Plan, gleitende Jahressumme, Monatssäulen auf derselben Skala, Abstandsmarker.
+- **Serienlinien mit Index (07A, Vorlage C22).** Eine Linie je Serie, Index auf 100 am ersten Wert, Start-Ende-Balken.
+
 ## 1.55.0.0 (2026-11-21)
 
 **Backlog IBCS-Templates Teil 2: weitere Blätter direkt abbildbar. Neue Schalter stehen standardmäßig aus;
