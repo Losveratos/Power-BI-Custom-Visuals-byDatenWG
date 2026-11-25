@@ -1,5 +1,26 @@
 # Changelog — P&L Statement byDatenWG
 
+## 1.8.4.0 (2026-11-25)
+
+**Notationskorrekturen Welle 1 aus dem Template-Prüfstand. Neue Eigenschaften stehen so, dass ein Bericht wie 1.8.3
+rendert; die übrigen Punkte korrigieren gezielt die fehlerhafte Stelle.**
+
+- **Δ% bei Vorzeichenwechsel ist „n.a.“** (vorher z. B. +352,3 % bei −15 → +69,6), ebenso bei Referenz 0 (vorher leer).
+  Kosten- und Verlustzeilen mit beidseitig negativem Vorzeichen rechnen weiter. „n.a.“ grau und kursiv in Zelle,
+  Pin-Spalte, Tooltip, Raster, Baumkarte, Kachel und Mikrokarte.
+- **Schwellen-Rot und ⚡ Nur Ausnahmen prüfen die gedruckte Zahl**, nicht den Rohwert: zwei Werte, die gleich
+  gedruckt werden, tragen dieselbe Farbe.
+- **Gekappter Pin behält seinen Kopf** (AC voll, FC schraffiert, PL hohl) vor der Kappungsmarke; neue Eigenschaften
+  `columns.capPins` und `columns.capFactor`.
+- **FY-Kopf AC&FC der klassischen Tabelle wie im Referenzblatt 12G:** Rand und Schraffur in Tinte statt leerem Ring,
+  nur der Stiel in Abweichungsfarbe.
+- **Flache Listen ohne Leerzeilen** (T02B, T02C auf Kundenlisten), Hierarchien behalten ihre Blöcke.
+- **„Fläche maximieren“ als geprüfte Suche:** läuft nie mehr über die Kachel, Faktor springt nicht mehr bei kleinen
+  Breitenänderungen, Diagrammspalten werden nicht halbiert.
+- **Gerundete Null ohne Vorzeichen in allen Templates** (`numbers.roundedZero = plain` beim Anwenden, Standard der
+  Eigenschaft bleibt `signed`).
+- Zahlen folgen einem Sprachwechsel des Hosts zur Laufzeit.
+
 ## 1.8.3.0 (2026-11-22): Blatt-Notation 11A, 12G und 12H
 
 - **12G: Margenwerte in der Wertkaskade.** Eine Margenzeile zeigt ihren Wert kursiv in jeder

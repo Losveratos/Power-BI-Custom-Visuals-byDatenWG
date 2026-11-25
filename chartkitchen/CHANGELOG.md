@@ -1,5 +1,29 @@
 # Changelog · ChartKitchen byDatenWG
 
+## 1.58.0.0 (2026-11-25)
+
+**Welle 1 aus dem Template-Prüfstand: Notation und KPI-Karten. Notationskorrekturen ändern das Bild bestehender
+Berichte gezielt an der fehlerhaften Stelle; neue Schalter stehen so, dass sonst alles bleibt.**
+
+- **FC-Pinköpfe schraffiert statt hohl.** Hohl ist die Plan-Kennung. FC-Köpfe und FC-Punkte (Linie, R12, Dumbbell,
+  Slope, Serienlinien C22, Brücken C05/C06/C17, GuV-Statement) tragen jetzt eine feine Schraffur, die auch bei kleinen
+  Köpfen sichtbar bleibt.
+- **Pinköpfe nach Szenario, Stiel in Abweichungsfarbe.** Säulen, Balken, Linie und Wasserfall zeichnen den Kopf wie
+  Tabelle und Brücken: AC gefüllt, FC schraffiert, PL hohl; nur der Stiel (jetzt 2 px) ist grün, rot oder grau. Bei
+  sehr kurzen Pins trägt die Δ%-Beschriftung die Abweichungsfarbe, eine gedruckte Null bleibt in Tinte. Die alte
+  Anzeige ist über `chart.pinHeadColor = variance` wählbar; `chart.pinStyle` (rund, eckig) bleibt unabhängig.
+- **Abweichungsachse der Tabelle nach Basis (C14 bis C16).** Gegen Plan Doppellinie, gegen FC Vormonat gestrichelte
+  Doppellinie, gegen PY grau wie bisher. Kleine Δ-Balken bleiben an der Doppellinie sichtbar.
+- **Scatter ohne „Scatter · AC × …“ und ohne „AC“** (`scatterTypeTitle`, `scatterScenarioTag`, Standard aus) und
+  **technische Paneltitel aus** (`chart.panelTypeTitles`, Standard aus). Wer die Zusätze behalten will, schaltet sie an.
+- **Gerundete Null ohne Vorzeichen in allen Vorlagen.** Neue Property `labels.roundedZero` (`signed` | `plain`,
+  Standard `signed`); alle Vorlagen C01 bis C25 setzen `plain` („0,0%“ statt „−0,0%“). Bestehende Berichte bleiben,
+  bis eine Vorlage erneut angewandt wird.
+- **KPI-Karten.** Δ-Block aller Karten an derselben Position, Inhalt nutzt die Kartenbreite, Sortier- und
+  Ausnahmeknopf mit eigenem Platz (Titelzeile, Kachelkopf, eigene Kopfzeile oder Kartenecke), verdeckte Δ-Zeilen als
+  „+n Δ“ mit Tooltip, gerundete Null immer ohne Vorzeichen, typografisches Minus, gemeinsames Zeilenraster mit
+  „PY n.a.“ / „PL n.a.“ bei fehlender Basis.
+
 ## 1.57.0.0 (2026-11-22)
 
 **Backlog IBCS-Templates Teil 4: alle 62 Template-Blätter jetzt abbildbar (vorhanden, per Vorlage oder per Konfiguration).
