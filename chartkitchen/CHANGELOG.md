@@ -1,5 +1,24 @@
 # Changelog · ChartKitchen byDatenWG
 
+## 1.62.0.0 (2026-12-04, UX-Review: genaue Zahl im Tooltip, Leerzustand ohne Zeilen)
+
+Keine neue Property. Die Beschriftung im Diagramm zeichnet wie 1.61. Abnahme in Power BI Desktop am 04.12.2026
+bestanden.
+
+- **Genaue Zahl im Tooltip (CK-1).** Tooltip und aria-label nennen die Werte im Format der Measure, ohne die
+  Anzeigeeinheit der Beschriftung: 820.000 € und 771.000 € statt zweimal „0,8M€“, Δ ebenso („+60.000 €“). Ohne
+  Formatstring mit Tausendertrennzeichen und bis zu drei Nachkommastellen; skalierende Kommas („#,##0.0,“) teilen wie
+  in der Beschriftung. Gilt für die Tooltips über `attachInteraction` (alle Modi, auch Tabelle, Matrix und
+  KPI-Karten) sowie die Zusatzzeilen und aria-labels von Stapel, Fläche, Serienlinien, Bestand & Fluss und den Ø-Wert
+  im Scatter. Eigene Tooltips der Tabellenköpfe und der KPI-Kacheltexte bleiben unverändert. `cfg.fmtTip`
+  (`makeTipFormatter`).
+- **Leerzustand ohne Zeilen (CK-2).** Ist eine Wert-Measure (Actual oder Forecast) gebunden und liefert die Auswahl
+  keine Zeilen, zeigt das Visual einen ruhigen Satz „Keine Daten für die aktuelle Auswahl“ (EN „No data for the
+  current selection“, Key `Es_NoRows`, Marker `data-icd="no-rows"`), im Lese- und im Bearbeitungsmodus, ohne
+  Start-Hub, Galerie und Beispielbilder. `emptyState.title` und `body` haben Vorrang (Karte ohne Vorschauen). Sind
+  keine Rollen gebunden oder fehlt die Wert-Measure, bleibt alles wie bisher. Gleicher Wortlaut wie dwg App und P&L.
+- Tests c1368 bis c1378 (Block `CKUX-E`); alle 1350 bestehenden Stufen SVG-gleich, abgesehen von den aria-labels.
+
 ## 1.61.0.0 (2026-11-29, Welle 5: Farben, Zahlen- und Zeitstil, Ausreißer, Titel-Paket)
 
 Alle Punkte sind neue Schalter oder Vorlagen-Werte. Bestehende Berichte zeichnen unverändert, bis ein Schalter
@@ -245,97 +264,914 @@ gesetzt oder eine Vorlage neu angewandt wird.
   deren Name mit `Strahl:` oder `ray:` beginnt, lassen sich nicht per Name hervorheben. Steht dieselbe Kategorie als
   Name und als Segment-Adresse in der Liste (`Dez, Dez@Software`), gilt der Name (mit Ziel Wert also nur die Summe).
 
-## 1.58.0.0 (2026-11-25)
+## 1.58.0.0 (2026-11-25, Welle 1 aus dem Template-Prüfstand: Notation und KPI-Karten)
 
-**Welle 1 aus dem Template-Prüfstand: Notation und KPI-Karten. Notationskorrekturen ändern das Bild bestehender
-Berichte gezielt an der fehlerhaften Stelle; neue Schalter stehen so, dass sonst alles bleibt.**
+- **1 · FC-Pinköpfe schraffiert statt hohl.** Vorher: Δ%-Pins an Forecast-Perioden hatten einen hohlen Kopf; hohl ist
+  aber die Plan-Kennung. Nachher trägt der Kopf eine feine FC-Schraffur (Periode 2,4 px, Strich 1,3 px, Rand in Tinte).
+  Das Säulenmuster (Periode 5 px) ließ Köpfe mit Radius 2,5 bis 4,5 px leer oder als einzelnen Strich („⊘“) erscheinen,
+  deshalb das feinere Muster; es wird erst beim ersten FC-Kopf oder FC-Punkt angelegt, Charts ohne FC bleiben
+  SVG-gleich. Gilt für Säulen, Balken, Linie und Wasserfall (erste und zweite Basis, Jahressäule mit AC&FC, Δ%-Stufe
+  des Wasserfalls) und für die Δ%-Pins der Tabelle. FC-Punkte (Kreise) der Linie, der R12-Linie, von Dumbbell und
+  Slope sind ebenfalls fein schraffiert statt hohl, die FC-Marken der Serienlinien (C22) in der Farbe ihrer Serie
+  (bei Marken bis 5 px mit Periode 1,8 px, sonst nur ein Strich; im Hochkontrast bleiben diese hohl wie bisher); Linie,
+  R12, Dumbbell und Slope **auch im Hochkontrast** (diese Marken hatten nie einen eigenen
+  Hochkontrast-Zweig). **Bestehende Berichte:** FC-Köpfe und FC-Punkte sehen anders aus (Notationskorrektur).
+- **2 · Pinköpfe szenariocodiert, nur der Stiel in Abweichungsfarbe.** Vorher: Säulen, Balken, Linie und Wasserfall
+  färbten den Kopf grün bzw. rot (bei unwesentlichen Abweichungen grau), der Stiel war 1,6 px breit. Nachher wie in
+  Tabelle und Brücken: Kopf AC dunkel gefüllt (Tinte), FC fein schraffiert, Plan gegen Plan (Blatt 13C, `var-plan`)
+  hohl mit Tintenrand; der Stiel bleibt grün, rot oder grau und ist jetzt 2 px breit wie die Pins der Tabelle (Stufe
+  des Wasserfalls mit Full-HD-Schrift wie bisher etwas breiter). Bei kurzen Pins wird der Kopf kleiner, damit mindestens
+  3 px farbiger Stiel sichtbar bleiben (Untergrenze 2 px); das gilt auch für die Δ%-Pins der Tabelle. Bleibt
+  trotzdem weniger als 3 px farbiger Stiel (Pin kürzer als Kopf + 3 px, etwa ±0,3 % neben einem 20-%-Ausreißer,
+  Small Multiples 4 × 12 auf 960 × 560 oder die Δ%-Stufe eines flachen GuV-Wasserfalls), trägt die Δ%-Beschriftung
+  dieses Pins die Abweichungsfarbe (gut/schlecht; unwesentlich und null bleiben in Tinte), wie in der Kompakt-Kachel;
+  die Kopfkennung bleibt. Gilt für erste und zweite Basis, Stufe, Jahressäule und Tabelle, rund und eckig, nicht im
+  Hochkontrast (`pinLabelInk`). Der FC-Referenzpunkt der KPI-Trendlinie ist ebenfalls fein schraffiert statt hohl. Beides gilt für
+  runde und eckige Köpfe gleich: `chart.pinStyle` (Automatisch, Rund, Quadratisch, Standard Automatisch) bleibt
+  unverändert wählbar. Neue Methoden `pinHeadScen(cfg, "ac" | "fc" | "pl")` und `pinHeadR(r, Länge)`, Kopf mit
+  `data-pin` (Testmarker). **Hochkontrast unverändert:** dort trägt der Kopf weiter gut/schlecht (gefüllt/hohl), weil gut
+  und schlecht im Hochkontrast dieselbe Farbe haben; FC-Köpfe bleiben dort hohl, Stiel 1,6 px. **Bestehende Berichte:**
+  alle Δ%-Pins in Säulen, Balken, Linie, Wasserfall und Jahressäule zeigen dunkle Köpfe und breitere Stiele
+  (Notationskorrektur).
+  - **Liest die Beschriftung null** („0,0%“ mit `plain`, „−0,0%“ mit `signed`), bleibt sie auch am kurzen Pin in Tinte:
+    die Farbe folgt der gedruckten Zahl, nie Rot oder Grün neben einer Null.
+  - **Alte Anzeige wählbar:** neue Property `chart.pinHeadColor` (Gruppe „Darstellung“, „Kopf der Δ%-Pins“, `scenario`
+    | `variance`, Standard `scenario`). `variance` stellt den Kopf von 1.57 in der Abweichungsfarbe her (Stiel 1,6 px,
+    Kopf nicht verkleinert, keine farbige Beschriftung kurzer Pins), FC dabei in der Abweichungsfarbe fein schraffiert
+    statt hohl, und färbt wie Stand B auch die Köpfe in Tabelle, Integrierter Brücke, Kategorie-Brücke und GuV. Die
+    Kopfform (`chart.pinStyle`) bleibt davon unabhängig. Keine Vorlage schreibt die Property. Hochkontrast unverändert.
+  - **Brücken und GuV:** FC-Köpfe der Integrierten Brücke (C05), der Kategorie-Brücke (C06, C17) und des
+    GuV-Statements (Sicht AC&FC) tragen jetzt die feine Schraffur statt des 5-px-Musters, das sie leer erscheinen ließ;
+    die Kategorie-Brücke kennzeichnet FC-Zeilen damit erstmals am Kopf. AC-Köpfe dort bleiben bytegleich.
+- **3 · Abweichungsachse der Tabelle nach Basis (C14 bis C16).** Vorher: die Achsen der Spalten Δ, Δ % und der
+  zweiten Δ-Spalte waren immer eine graue 2-px-Linie. Nachher wie die Δ-Panels der Säulen: Basis PL Doppellinie,
+  Basis FC Vormonat (`fcrev`) gestrichelte Doppellinie, Basis PY grau wie bisher (SVG-gleich), Ø-Basis grau für die
+  erste Δ-Spalte; die zweite Δ-Spalte folgt der zweiten Basis (wie die Säulen, auch unter der Ø-Basis). An einer
+  Doppellinie beginnen die Δ-Balken an ihrer Außenkante (2,2 px statt 1 px neben der Achse, positiv und negativ gleich,
+  mindestens 1 px breit): ein positiver Balken verdeckt die rechte Linie nicht mehr, und kleine Balken (−0,4 bis −21 in
+  C14) bleiben sichtbar; ein Papierstreifen über den Balken, wie er im ersten Stand kleine Balken verschluckte, entfällt.
+  Ein Δ von genau null zeichnet an der Doppellinie keinen Balken (an der grauen PY-Achse wie bisher den 1-px-Strich).
+  Länge und px je Einheit unverändert. Testmarker `table-var-axis` (`data-basis`). Auch im Hochkontrast (Doppellinie in der
+  Hochkontrastfarbe). **Bestehende Berichte:** Tabellen gegen Plan oder FC zeigen die Doppellinie (Notationskorrektur),
+  gegen PY keine Änderung.
+- **4 · Scatter ohne „Scatter · AC × …“ und ohne „AC“.** Neue Properties im Objekt `chart`, Gruppe „Scatter / Bubble“:
+  `scatterTypeTitle` (Charttyp im Paneltitel, Standard aus) und `scatterScenarioTag` (Szenario an der Y-Achse und im
+  automatischen Titel, Standard aus). Vorher stand über jedem Scatter „Scatter · AC × X-Name“, an der Y-Achse
+  „Name (AC)“ und im automatischen Diagrammtitel „Name · AC“; bei einer Abweichungsachse (C18: ΔPL % als Measure) ist
+  „AC“ falsch. Übrige Titelteile (○ Blasengröße, Farbe = Δ, Punkte außerhalb) bleiben; ohne Measure-Namen steht das
+  Kürzel an der Y-Achse weiter allein; ein selbst gesetzter Zeitraum im IBCS-Titel bleibt unberührt. Die Titelzeile
+  behält ihre Höhe, die Plotfläche verschiebt sich nicht. Vorlagen C09, C10, C18, C23, C24 setzen beide ausdrücklich
+  aus. **Bestehende Berichte (Entscheidung: Standard aus für alle):** jeder Scatter und jede Bubble ohne gesetzte
+  Property verliert den grauen Typ-Titel und das „AC“ an Y-Achse und automatischem Titel. Wer beides behalten will,
+  schaltet die zwei Schalter an.
+- **5 · Technische Paneltitel aus.** Neue Property `chart.panelTypeTitles` (Gruppe „Darstellung“, Standard aus,
+  sichtbar bei Säulen, Balken und Integrierter Brücke). Aus heißt: kein „AC · gestapelt“ über gestapelten Säulen,
+  Balken und Flächen (bei gemischten Szenarien bleiben die Kürzel „AC · FC“, bei 100 % bleibt „Anteile in %“), keine
+  Leseanleitung „Werte · Länge = Anteil, Dicke = Summe“ im Marimekko, „PY → AC/FC“ statt „PY → AC/FC · Brücke +
+  Monatssäulen“ in der Integrierten Brücke (Faktor und Achsenschnitt bleiben). Szenario- und Abweichungstitel (ΔPY,
+  ΔPL %) bleiben immer. Der Platz der Titelzeile bleibt (keine Skala verschiebt sich). Vorlagen C01, C02, C05, C07,
+  C25 setzen den Schalter ausdrücklich aus. Pareto, Dumbbell und der Wasserfall („PY → AC“) sind nicht betroffen.
+  **Bestehende Berichte (Entscheidung: Standard aus für alle):** diese Untertitel verschwinden in jedem Bericht ohne
+  gesetzte Property; mit dem Schalter an sieht alles aus wie in 1.57.
+- **10 · Gerundete Null ohne Vorzeichen in allen Vorlagen.** Neue Property `labels.roundedZero` (`signed` | `plain`,
+  Standard `signed`), wie `numbers.roundedZero` im P&L-Visual. `plain`: ein Δ, das nicht null ist, aber auf null
+  rundet, druckt ohne Vorzeichen und ohne Finanzklammer („0,00M“, „0,0%“, „0,0Pp“, „0%“ statt „+0,00M“, „−0,0%“,
+  „(0,00M)“, „+0%“); exakte Nullen hatten nie ein Vorzeichen, mit `plain` entfällt auch das „±“ des GuV-Statements.
+  Wirkt in `fmtSigned` und `fmtPercent` (alle Δ-, Δ %- und Netto-Beschriftungen), in den Pp- und Rundungs-Texten von
+  Tabelle und Matrix, in Pp und ganzzahligem Δ % des GuV-Statements, im Index-Δ der Serienlinien (dort war die
+  gerundete Null schon immer ohne Vorzeichen) und in den Pp-Labels der Differenzmarker. **Alle Vorlagen** (C01 bis
+  C25) setzen `plain` (im selben Merge als Objekt `labels`). Exportiert für eigene Texte: `deltaSign(v, body, plain)`
+  und `Visual.roundedZeroPlain()`. Die KPI-Karten nutzen das nicht: sie drucken eine gerundete Null immer ohne
+  Vorzeichen (`Visual.unsignZero`), unabhängig von `labels.roundedZero`. **Bestehende Berichte:** keine Änderung (Standard `signed`); Berichte, die eine
+  Vorlage schon angewandt haben, bekommen `plain` erst beim erneuten Anwenden. Der Chip „↺ Zum Template zurück“
+  erscheint dadurch nicht: Schlüssel, die eine Vorlage erst in 1.58 bekommen hat (`panelTypeTitles`,
+  `scatterTypeTitle`, `scatterScenarioTag`, `labels.roundedZero`), zählen nicht als Abweichung, solange sie den
+  Pane-Standard tragen (`TPL_SINCE_158`).
+- **Tests:** neue Stufen c1000 bis c1033 (Pinköpfe C03, C04, C12, C19, zweite Basis, Hochkontrast, Linie, Tabelle;
+  Δ-Achsen der Tabelle mit PL, PY, fcrev und zweiter Basis; Scatter C18, C09 und mit beiden Schaltern an samt
+  gleicher Achsenlage; Typ-Titel C01, C05, C25, C07, 100-%-Balken mit gleicher Geometrie; gerundete Null C04, C14,
+  direkt gesetzt, `deltaSign`) und c1040 bis c1062 nach dem Review (24 Säulen mit r = 2,5 rund und eckig samt
+  Pixelprobe in `test/shot.js`, die die Stufe im Browser 4-fach rastert und in jedem FC-Kopf dunkle Pixel verlangt;
+  kurze Pins rund und eckig; eckige Köpfe zweite Basis, Jahressäule, runde Köpfe Tabelle, eckiger Plan-Kopf;
+  Dunkelmodus; Small Multiples mit Re-Render; Export; Bestandsberichte C14 und C01 ohne Chip, echte Abweichung mit
+  Chip; GuV-Statement signed und plain; negative gerundete Null; Finanzformat; Pp in der Tabelle) und c1063 bis
+  c1066 nach der zweiten Prüfung (Small Multiples 4 × 12, GuV-Wasserfall 960 × 420, zweite Basis und Jahressäule mit
+  kleinen Δ, FC-Referenzpunkt der KPI-Trendlinie; Prüfung „Abweichungsfarbe am Pin oder an seiner Beschriftung“ auch an
+  c1000, c1001, c1003, c1004, c1042 bis c1044, c1046, c1048; c1040/c1041 jetzt mit ungekapptem r = 2,5), dazu Prüfungen an
+  c600, c701, c1002 (genau 7 Köpfe) und c1005 (genau 7 hohle Köpfe, Stiel 1,6 px). Angepasst: c278c, c829, c976
+  (prüfen den Typ-Titel und schalten ihn dafür an), c959 (Paneltitel über „○“), Notation Punkt 7 (B5b findet die
+  Beschriftung über „PY → AC“), c262 (drei Merge-Einträge: chart, scale, labels), c195, c222, c223, c229 (das
+  Host-Echo enthält jetzt auch das Objekt `labels`, wie es Power BI zurückgibt). Runde 3 (Stand B portiert): c1070
+  bis c1084 (`pinHeadColor = variance` rund und eckig, kurze Pins, Tabelle, C05, C06, GuV, Hochkontrast; feine
+  FC-Schraffur in C05 und GuV; kleine Δ-Balken der Tabelle an der Doppellinie, PY bytegleich; Beschriftung „−0,0%“ und
+  „0,0%“ in Tinte; Knöpfe in Small Multiples und neben aktivem Kommentar-Modus in eigener Kopfzeile), kpi58p bis kpi58r
+  (eigene Kopfzeile bei langem Titel, „+1 Δ“ flach, „+2 Δ“ gestapelt), Export-Zwillinge kpi58fx, kpi58lx, kpi58mx;
+  geschärft: Knöpfe überdecken in keiner kpi58-Stufe eine Karte (statt nur keine Δ-Zeile); angepasst: c868 (FC-Marken
+  schraffiert statt hohl), c1010 (Balken an der Außenkante statt Papierstreifen). Runde 3b: c1090 bis c1101 (ohne Titel
+  1240 × 72, 800 × 56, 800 × 44, 800 × 70 mit Brücke, 760 × 150: kein Kartentext unter dem Rand, kein Knopf über Text;
+  960 × 220 mit Kopfzeile; Kacheln mit Knöpfen im Kachelkopf; Modus-Chip ohne Titel; Δ = 0 ohne Balken; C22 im
+  Hochkontrast; „+n“ mit Referenzwerten, aria-label und Fokus; Marke in 34-px-Karten), c868 prüft die Periode 1,8 px;
+  angepasst c1083 (Knöpfe im Kachelkopf statt Kopfzeile) und kpi58 „Δ-Block überdeckt den Wert nicht“ (findet den Wert
+  als zweiten Text der Karte, weil sehr niedrige Karten ihn verkleinern). Runde 3c: c1110 bis c1122 (Ausnahmeknopf in
+  der Kartenecke 800 × 56, 800 × 44, 800 × 70 mit Brücke, 400 × 400 Full HD; Kommentar-Modus ohne Titel 1240 × 72,
+  800 × 70, 760 × 150, 900 × 64 mit Band; gestapelt 900 × 64 und 520 × 70; „+n Δ“ gestapelt am Kartenrand − 8 px wie in
+  391d04f; 8 Kacheln mit Kommentar-Modus; 22-px-Karten), jeweils mit der Abnahme des Reviews: kein Knopf über Text oder
+  Knopf, jeder Knopf klickbar, kein Kartentext außerhalb der Karte. Messung des Reviews über 397 Fälle: 46 statt 120
+  Befunde, keiner mehr mit Knopf über Text außer zwei Altfällen mit Titel (800 × 44 mit Titel, Modus-Chip über
+  langem Titel). 1009 resjson-Keys je Sprache.
 
-- **FC-Pinköpfe schraffiert statt hohl.** Hohl ist die Plan-Kennung. FC-Köpfe und FC-Punkte (Linie, R12, Dumbbell,
-  Slope, Serienlinien C22, Brücken C05/C06/C17, GuV-Statement) tragen jetzt eine feine Schraffur, die auch bei kleinen
-  Köpfen sichtbar bleibt.
-- **Pinköpfe nach Szenario, Stiel in Abweichungsfarbe.** Säulen, Balken, Linie und Wasserfall zeichnen den Kopf wie
-  Tabelle und Brücken: AC gefüllt, FC schraffiert, PL hohl; nur der Stiel (jetzt 2 px) ist grün, rot oder grau. Bei
-  sehr kurzen Pins trägt die Δ%-Beschriftung die Abweichungsfarbe, eine gedruckte Null bleibt in Tinte. Die alte
-  Anzeige ist über `chart.pinHeadColor = variance` wählbar; `chart.pinStyle` (rund, eckig) bleibt unabhängig.
-- **Abweichungsachse der Tabelle nach Basis (C14 bis C16).** Gegen Plan Doppellinie, gegen FC Vormonat gestrichelte
-  Doppellinie, gegen PY grau wie bisher. Kleine Δ-Balken bleiben an der Doppellinie sichtbar.
-- **Scatter ohne „Scatter · AC × …“ und ohne „AC“** (`scatterTypeTitle`, `scatterScenarioTag`, Standard aus) und
-  **technische Paneltitel aus** (`chart.panelTypeTitles`, Standard aus). Wer die Zusätze behalten will, schaltet sie an.
-- **Gerundete Null ohne Vorzeichen in allen Vorlagen.** Neue Property `labels.roundedZero` (`signed` | `plain`,
-  Standard `signed`); alle Vorlagen C01 bis C25 setzen `plain` („0,0%“ statt „−0,0%“). Bestehende Berichte bleiben,
-  bis eine Vorlage erneut angewandt wird.
-- **KPI-Karten.** Δ-Block aller Karten an derselben Position, Inhalt nutzt die Kartenbreite, Sortier- und
-  Ausnahmeknopf mit eigenem Platz (Titelzeile, Kachelkopf, eigene Kopfzeile oder Kartenecke), verdeckte Δ-Zeilen als
-  „+n Δ“ mit Tooltip, gerundete Null immer ohne Vorzeichen, typografisches Minus, gemeinsames Zeilenraster mit
-  „PY n.a.“ / „PL n.a.“ bei fehlender Basis.
+### KPI-Karten
 
-## 1.57.0.0 (2026-11-22)
+Befund des Template-Prüfstands (Kartenband aller 47 Showcase-Seiten), Punkte 1, 3, 4, 5 und 6, mit den Korrekturen
+aus dem unabhängigen Review. Keine neue Property.
 
-**Backlog IBCS-Templates Teil 4: alle 62 Template-Blätter jetzt abbildbar (vorhanden, per Vorlage oder per Konfiguration).
-Neue Schalter stehen standardmäßig aus; bestehende Berichte zeichnen unverändert.**
+- **Δ-Block an fester x-Position (Prüfstand 1).** Vorher hing der Δ-Block im flachen Layout an Titel- und Wertbreite
+  der einzelnen Karte, jede Karte begann ΔPL/ΔPY an anderer Stelle, die Reihe wirkte ausgefranst. Nachher rechnet
+  `renderCards` die Texte aller Karten vorab (`cardModel`) und setzt den Δ-Block aller Karten an dieselbe relative x:
+  hinter die breiteste Titel- oder Wertspalte des Kartenbands (Titel höchstens 170 px·k, gekürzt), aber nicht weiter,
+  als der Δ-Block jeder Karte noch passt (mit 5 px·k Reserve, die Wertbreite ist geschätzt), und nie enger als der
+  breiteste Wert (der Wert wird nicht gekürzt). Die Label-Spalte („ΔPY“) hat eine Breite für alle Karten, die
+  Δ-Werte stehen untereinander. Passt der Block einer Karte nicht, entfällt er wie bisher. Ein Bullet beginnt
+  einheitlich hinter dem breitesten Δ-Block, Brücke und Trend bleiben rechtsbündig.
+- **Inhalt über die Kartenbreite (Prüfstand 6).** Ist rechts nichts zu zeichnen (Balken aus oder ohne Basis, kein
+  Trend, kein Bullet), rückt der Δ-Block Richtung Kartenmitte statt direkt hinter dem Wert zu stehen. Gedeckelt:
+  höchstens bis zur Kartenmitte, höchstens 120 px·k hinter die Wertspalte (eine breite Karte reißt Wert und Δ nicht
+  auseinander) und nie über den rechten Rand. Mit Brücke, Trend oder Bullet bleibt er hinter der Wertspalte.
+- **Sortier- und Ausnahmeknopf mit eigenem Platz (Prüfstand 2, wie Stand B Punkt 8).** Vorher lagen die Knöpfe über
+  der letzten Karte und konnten den Δ-Block berühren. Nachher, in dieser Reihenfolge (Marker `card-chip-row`,
+  `data-place`):
+  - `title`: rechts in der Titelzeile des Visuals, wenn das Visual einen Titel hat, keine Small Multiples zeigt, kein
+    Modus-Chip (Kommentar, Struktur, Vergleich) aktiv ist und Titel und Botschaftszeile vor beiden Knöpfen enden
+    (`titleRightX`).
+  - `tile`: bei Small Multiples kompakt (14 px hoch) im Kachelkopf links vom ⤢, über dessen Klickfläche gezeichnet
+    (bleiben klickbar), der Kacheltitel wird davor gekürzt; die Klickfläche des Kacheltitels endet jetzt mit dem
+    Kopf (reichte 3 px in die Kachel). Vorher bekam jede Kachel eine zweite Kopfzeile, die Werte ragten unter den Rand.
+  - `strip`: eigene Kopfzeile der Kachel (18 px + 4 px), die Karten rücken darunter, aber nur, wenn die Karten danach
+    noch die Höhe ihres Layouts haben (flach mindestens 52 px·k bzw. Titel + Wert + 16 px·k, gestapelt Titel, Wert
+    und erste Δ-Zeile).
+  - `card`: sonst kompakt in der rechten oberen Ecke der letzten Karte der ersten Reihe; Δ-Block, Mini-Brücke,
+    Trend, Kommentarnummer, „+n Δ“ und (gestapelt) der Kartentitel der darunter liegenden Karten weichen nach links
+    aus. Reicht das nicht, zeigen die Knöpfe nur „↕“ und „⚠“ (`data-icons`); reicht auch das nicht, zeigen die
+    Karten unter den Knöpfen ihr Δ ohne den Δ %-Teil (voller Text als Tooltip der Zeile), gestapelte Karten
+    verzichten notfalls auf den Ausnahmeknopf (er bleibt im Formatbereich).
+  - `band`: ohne Titel und mit aktivem Modus-Chip (Kommentar, Struktur, Vergleich) reserviert das Visual oben ein
+    Band (6 + 18 + 4 px·k), der Chip liegt dort frei und klickbar, Sortier- und Ausnahmeknopf links davon. Gilt auch
+    für Small Multiples (der Chip lag dort über dem ⤢ der rechten oberen Kachel).
+  Ein aktiver Modus-Chip schiebt die Knöpfe nach links, wenn sie auf seiner Höhe liegen. Karten, die für ihren Inhalt
+  zu niedrig sind, verkleinern erst den Wert (flach und gestapelt), dann rücken Titel und Wert eng zusammen, zuletzt
+  steht der Wert allein (der Titel bleibt im Tooltip); bisher ragten Wert und Titel unter den Rand (z. B. 800 × 44,
+  900 × 64 gestapelt, ein Band 1240 × 72 mit Titel). Die Breite der Wertspalte rechnet mit dem verkleinerten Wert.
+  Export ohne Knöpfe unverändert.
+- **Verdeckte Δ-Zeilen werden gezählt (wie Stand B Punkt 12).** Zeilen ohne Platz (mehr als zwei Zeilen im flachen
+  Streifen, niedrige Karte, Block passt nicht) entfallen nicht mehr still: „+n Δ“ steht bei flachen Karten über dem
+  Δ-Block (nie über dem oberen Kartenrand), sonst oben rechts in der Karte, mit Tooltip der verdeckten Zeilen
+  („ΔBM −0,1M€ · −0,5%; …“, `data-icd="card-more"`, `data-n`) und demselben Text als `aria-label`; interaktiv per
+  Tastatur erreichbar, im Export sichtbar ohne Fokus. Sind Referenzwert-Zeilen dabei (`cardRefValues`), heißt die
+  Marke neutral „+n“. Leere Rasterplätze zählen nicht; „PY n.a.“ zählt als Zeile. Ist über dem Δ-Block kein Platz
+  (sehr niedrige Karte) oder liegen dort die Knöpfe, steht die Marke rechts neben dem Block; passt sie auch dort
+  nicht, entfällt sie (der Tooltip der Karte nennt alle Zeilen). Zeilenraster,
+  „PY n.a.“ und die Regel zur gerundeten Null in Karten bleiben wie oben.
+- **Keine gerundete Null mit Vorzeichen (Prüfstand 3).** Vorher „+0,0M€ · +0,1%“, „−0 · −0,6%“. Nachher druckt eine
+  Zahl, die ungleich 0 ist, aber auf 0 rundet, in den Karten immer ohne Vorzeichen (Entscheidung des Autors, keine
+  Option): „0,0M€ · +0,1%“, „0 tCO2“, im Finanzformat „0,0M€“ statt „(0,0M€)“. Geprüft wird nur der Zahlteil, Ziffern
+  in Einheiten („tCO2“, „m2“) zählen nicht. Eine exakte Null wie bisher. Die Karten tun das unabhängig von
+  `labels.roundedZero`; Δ-Beschriftungen in Diagrammen und Tabelle folgen `labels.roundedZero` (Standard `signed` mit
+  Vorzeichen wie seit 1.52.2, alle Vorlagen `plain`, siehe Punkt 10).
+- **Farbe bleibt am echten Δ.** Farbe, Pfeil (`deltaIcons`), Statusstreifen und Hintergrund-Tönung folgen wie bisher
+  dem ungerundeten Δ (Wesentlichkeit, Hervorhebungsfilter). Neutral grau mit ● wird eine Zeile zusätzlich nur, wenn
+  alles Sichtbare null liest: der Δ und sein Δ% (fehlt, n.a. oder ebenfalls 0,0 %). „0,0M€ · +10,0%“ bei fester
+  Einheit Mio. bleibt also grün bzw. rot, „0,0M€ · 0,0%“ wird grau.
+- **Einheitliches Minuszeichen (Prüfstand 4).** Der große Kartenwert, Referenzwert-Zeilen („PY 45.200“) und die
+  Trend-Beschriftung nutzen bei negativen Werten das typografische Minus U+2212 wie die Δ-Zeilen („−4,2M€“ statt
+  „-4,2M€“). Ersetzt wird nur das Vorzeichen: ein Bindestrich am Anfang oder direkt vor der Ziffer hinter einem
+  Währungszeichen. Textpräfixe und Einheiten bleiben („Non-GAAP 1.200“, „−Non-GAAP 300“).
+- **Zeilenraster und fehlende Basis (Prüfstand 5).** Alle Karten eines Bands teilen ein Zeilenraster aus den Zeilen,
+  die irgendeine Karte zeigt (Referenzwerte zuerst, dann ΔPL/ΔPY/ΔBM in fester Reihenfolge, mit Status-Basis Benchmark
+  ΔBM vorn). Fehlt einer Karte eine Basis, nennt sie sie an ihrem Platz grau: „PY n.a.“ bzw. „PL n.a.“ ohne Δ (Showcase
+  11A, Jahr 2024: vorher nur Titel und Wert). Mit Referenzwerten steht „PY n.a.“ in der PY-Wertzeile, die ΔPY-Zeile
+  bleibt frei. Zeigt im flachen Layout eine Karte zwei Zeilen, liegen die Zeilen aller Karten auf denselben zwei
+  Grundlinien; sonst bleibt die eine Zeile mittig wie bisher.
+- **Wirkung auf bestehende Berichte:** Alle KPI-Karten im flachen Layout zeigen den Δ-Block an neuer Position, bei
+  ausgeschalteten Balken weiter rechts (gedeckelt). Gerundete Nullen verlieren das Vorzeichen (Klammern im
+  Finanzformat), werden aber nur grau, wenn auch das Δ% null liest. Negative Kartenwerte zeigen „−“. Karten ohne eine
+  Basis zeigen „PY n.a.“ bzw. „PL n.a.“ im Zeilenraster der Nachbarn. Im Stapel-Layout ändern sich nur die Breite der
+  Label-Spalte und die n.a.-Zeilen.
+- Tests: neue Stufen kpi58a bis kpi58o (flacher Streifen mit und ohne Brücke, Jahreskarten wie 11A, fehlender Plan,
+  Stapel-Layout, schmal, breit, feste Einheit Mio. mit Tönung und Pfeilen, Finanzformat, Textpräfix „Non-GAAP“,
+  Einheit „tCO2“, Sortierknopf bei 5 Karten auf 1320×96 und 4 Karten auf 1240×72, eine Karte auf 1560 px,
+  Referenzwerte „Basiswert“). Geprüft: gleiche x-Position von Δ-Block und Δ-Werten, Block gezeichnet und ohne
+  Überlappung mit dem Wert, kein Überdecken durch den Sortierknopf (wo es nicht vermeidbar ist, bleibt der Block
+  direkt hinter der Wertspalte), Abstand höchstens 170 px bei einer Karte, keine
+  Null mit Vorzeichen oder in Klammern, nur U+2212 außer im Textpräfix, Farbe von Zeile, Streifen und Tönung bei
+  „Δ rundet auf null, Δ% deutlich“ und bei „alles null“, Position der n.a.-Zeilen.
+- Bildschirm und Export (der Export zeichnet keine Knöpfe): Titelzeile und Kachelkopf ändern die Karten nicht,
+  Bildschirm und Export sind gleich (geprüft an kpi58f, kpi58l, kpi58m gegen Export-Zwillinge). Mit eigener Kopfzeile
+  sind die Karten am Bildschirm 22 px niedriger als im Export. In der Kartenecke (niedrige Kacheln ohne Titel) weicht
+  der Δ-Block der Karten unter den Knöpfen am Bildschirm nach links aus, im Export nicht; dort sind Bildschirm und
+  Export also nicht deckungsgleich.
+- Offen (Backlog): Kommentarnummer der Karte kann bei sehr schmalen Karten auf Δ-Text oder Titel liegen; Modus-Chip
+  über einem langen Titel (Altbestand); lange Kacheltitel werden neben den Knöpfen im Kachelkopf gekürzt; Karten unter
+  etwa 10 px Höhe (sehr niedrige Kachel mit Titel) bleiben unlesbar; Kleinteile (8); `fmtSigned` erkennt eine Null mit Ziffer in der Einheit nicht („+0 tCO2“ in Diagrammen,
+  Altbestand).
 
-- **Marimekko (02F, Vorlage C25).** „Zeilendicke nach Zeilensumme“ für 100-%-Balken: jede Zeile so dick wie ihre Summe,
-  Werte in den Segmenten, Summen- und Anteilsspalte, Blockanteil, gemeinsame Beschriftungslinie je Zeile.
-- **Scatter-Zeitpfad mit Quotenstrahlen (07D, 07E, Vorlage C23).** Pfad je Einheit durch die Perioden, Periodenlabels,
-  Start-Ende-Abweichungen Δ X und Δ Y, Strahlen für feste Quoten wie „Umsatz je Mitarbeiter“; gleicher Pixelmaßstab in allen Kacheln.
-- **Blasen mit Kreissegmenten (10E, 10G, Vorlage C24).** Neue Rolle „Blasenanteil“: Segment ab 12 Uhr im Uhrzeigersinn,
-  als Wert oder Quote, Gesamtblase je Kachel, Forecast schraffiert; leerer Anteil zeigt eine helle Blase ohne Segment.
-- **Große Kachel nach Name (13B, 13C, 13D).** „Große Kachel (Gruppenname)“ macht eine beliebige Gruppe doppelt groß, in ihrer
-  Spalte, mit gleichen Pixeln je Einheit wie die übrigen Kacheln, auch in der Ansicht „Nur Abweichungs-Panel“.
-- **Feste Spaltenzahl für Small Multiples (10G als 6 × 4).** Mindestens 110 px je Kachel, sonst weniger Spalten mit Hinweis.
-- **Kein Zoom-Knopf in nicht interaktiver Ausgabe** (Dashboard-Kacheln, Exporte): die Kacheln tragen dort nur ihren Titel.
-- **Demo-Galerie** zeigt alle 14 Chart-Typen.
+## 1.57.0.0 (2026-11-22, Backlog IBCS-Templates Teil 4)
 
-## 1.56.0.0 (2026-11-22)
+- **B24 · Feste Spaltenzahl für Small Multiples (nach IBCS-Blatt 10G).** Vorher: Das Raster wählte die Spaltenzahl
+  selbst (Wurzel der Kachelzahl, Zellen mindestens 220 px breit); 24 Länder standen auf Full HD als 5 × 5 statt wie
+  auf dem Blatt als 4 Zeilen × 6 Spalten, die Zeilen waren für große Blasen zu flach. Nachher (Format Chart → Small
+  Multiples):
+  - **„Spalten“** (`chart.multiplesColumns`, Zahl 0 bis 24, Standard 0): 0 = automatisch wie bisher (SVG-gleich),
+    sonst feste Spaltenzahl, begrenzt auf 1 bis zur Zahl der Kacheln. Im Formatbereich sichtbar, sobald Small
+    Multiples aktiv sind, auch bei Streu- und Blasendiagramm.
+  - **Wo sie wirkt:** im Raster aller Kachel-Modi, Streu- und Blasenkacheln eingeschlossen, mit Bezugskachel (erste
+    oder letzte), Rest-Kachel von „Top N Kacheln“ und im Zoom (der Faktor misst die Kachel in ihrer festen Zelle).
+    Neben „Erste Kachel groß“ zählt sie das Raster rechts von der großen Kachel. Die feste Zahl gilt auch unterhalb von
+    220 px Zellbreite (Entscheidung des Autors), aber nicht unter 110 px (siehe „Nach dem Review“).
+  - **Mit großer Kachel (Gruppenname, B13 Teil 1b):** die feste Zahl ist der einzige Kandidat, die Raster-Wahl
+    (wenigste leere Plätze, Seitenverhältnis) übergeht sie nicht. Die große Kachel zählt wie zwei Plätze; mit der
+    Begrenzung auf die Kachelzahl bleiben bei Säulen und Linie immer zwei Zeilen. Balken reichen über zwei Spalten, eine
+    feste 1 wird dort zu 2 Spalten. Passen die Kacheln einer Δ-only-Ansicht bei der festen Zahl nicht (zu klein), bleibt
+    das bisherige Raster ohne große Kachel, mit der festen Spaltenzahl.
+  - **Skala:** alle Rasterkacheln haben dieselbe Zellgröße, die gemeinsame Skala bleibt; mit großer Kachel greift der
+    Angleich der px je Einheit wie bisher (geprüft mit `hbIndep` und den `mult-hero`-Markern).
+  - Testmarker `mult-grid` (`data-cols`, `data-rows`, `data-fixed`, `data-span`), nur mit fester Zahl. Tests c555 bis
+    c561: 10G mit 24 Blasenkacheln als 4 × 6 auf 1920 × 1080 (Radius 50, gleiche Radien je Wert), 0 = SVG-gleich mit
+    c937, große Kachel mit 5 Spalten, Balken mit 1 → 2 Spalten, zu hohe (9 bei 4 Kacheln, 40 bei 15 mit großer Kachel)
+    und zu niedrige Zahlen (1, negativ = automatisch), Top N mit Rest und Bezugskachel zuletzt, „Erste Kachel groß“,
+    Zoom. Rezept 10G jetzt: 1920 × 1080, `multiplesColumns=6`, `scatterMaxRadius=50`, sonst wie 10E. 994 resjson-Keys
+    je Sprache (`Chart_MultiplesColumns`, `Desc_Chart_MultiplesColumns`).
+  - **Nach dem Review:**
+    - M1: Weiche Untergrenze. Eine feste Zahl hält jede Zelle ab 110 px Breite (`MULT_MIN_COL_W`); wären die Kacheln
+      schmaler (dasselbe Visual kleiner, außerhalb des Fokusmodus, im Dashboard), zeigt das Raster so viele Spalten,
+      wie hineinpassen, und im Bearbeitungsmodus unten rechts den Hinweis „Spalten 24: Kacheln wären nur 25 px breit,
+      gezeigt werden 5“ (`mult-cols-hint`, Key `Hint_MultColumnsFloor`; nicht in der Leseansicht, nicht im Export).
+      Gilt auch mit großer Kachel. Die Beschreibung im Formatbereich nennt es in allen vier Sprachen. Das 10G-Rezept
+      (6 Spalten) bleibt auf 1920 und auf 960 px unberührt (320 bzw. 160 px je Kachel).
+    - m1: Mit großer Kachel klemmen Säulen und Linie auf `ceil((n + 1) / 2)` Spalten (mehr Spalten könnten nur die
+      zweite Zeile leeren), Balken auf `n + 1` (eine Zeile). Vorher standen 13B mit 15 Spalten in Zeile 1 und Zeile 2
+      blieb leer; c558b zeigt jetzt 8 × 2 ohne Lücke. „Begrenzt auf die Zahl der Kacheln“ gilt also ohne große Kachel.
+    - n3 (unverändert, beschrieben): Neben „Erste Kachel groß“ teilen alle Kacheln die Domain, die große Kachel hat
+      mehr Fläche und damit mehr px je Einheit; wenige Spalten rechts stauchen die Höhe der kleinen Kacheln.
+    - n4: Der Marker `mult-grid` steht nicht mehr im Zoom (`data-floor` mit der gewünschten Zahl, wenn die
+      Untergrenze greift).
+    - Tests c565 bis c575 (m5): Balken und Linie mit großer Kachel, Untergrenze mit Blasen, Säulen und großer Kachel
+      samt Hinweis nur im Bearbeitungsmodus, 10G auf 960 px, Blasen bleiben in ihrer Kachel, Δ-only-Rückfall mit fester
+      Zahl, dunkel und Hochkontrast, 30 Gruppen, Formatbereich, gebrochene Werte (2,6 → 3, 0,4 → automatisch),
+      unabhängige px je Einheit für c557 und c558b. 995 resjson-Keys je Sprache.
+- **B25 · Kein Zoom-Knopf in nicht interaktiver Ausgabe.** Vorher: Small-Multiples-Kacheln zeigten ihren Zoom-Knopf
+  „⤢“ (mit `role=button`, `tabindex` und Zeiger) auch dort, wo der Host keine Interaktion erlaubt. Nachher:
+  Mit `hostCapabilities.allowInteractions === false` (Dashboard-Kacheln; nach der bisherigen Annahme des Projekts auch
+  PDF- und PowerPoint-Export und Abo-Snapshots) steht in jedem Kachel-Modus nur der Kacheltitel
+  (`data-icd="mult-title"`, gleiche Stelle und Schrift, ohne den Platz für ⤢ gekürzt); ein gesetzter Zoom zeigt dort das
+  Raster ohne Zurück-Chip. Interaktiv unverändert (SVG-gleich).
+  - Blasenlegende: Teil- und Σ-Eintrag am Ende bekommen ihren Platz vor den Gruppen, wenn die Zeile sonst nicht passt
+    (vorher liefen sie bei schmaler Kachel über den Rand, und ein „+n“ ließ sie ganz weg). Passende Legenden bleiben
+    SVG-gleich. Gefunden durch den neuen Export-Fall.
+  - `export-cases.js`: neues Blatt `bubblesMult` (10E Germany und France als Kacheln, C24) und für jeden Export die
+    Prüfung „kein Zoom-Knopf ⤢“; gekürzte Panel-Titel dürfen je Kachel einmal vorkommen. Tests c562 bis c564 (10G im
+    Export mit Titeln an derselben Stelle wie im Bericht, große Kachel, „Erste Kachel groß“ mit Top N, Zoom-Zustand,
+    Export gleich Bericht bis auf Kachelköpfe, Legende auf 400 px). Hash aller 867 Bestands-Stufen vorher/nachher gleich.
+  - **Nach dem Review:**
+    - m4: Der Browserdruck eines geöffneten Berichts („Seite drucken“) rendert das interaktive Visual, dort bleibt ⤢
+      stehen; ebenso in Web-Veröffentlichung, Mobile-App und Report Server (interaktiv). Ein echter PDF-Export aus dem
+      Service ist vor dem Release noch anzusehen.
+    - m2: Die Legende rückt nach einem gekürzten Gruppennamen um dessen gezeichnete Breite vor (vorher um die volle;
+      der alte Fehler wurde sichtbar, weil nach „+n“ jetzt Teil und Σ folgen).
+    - m3: Hervorhebung, Teil und Σ am Ende der Legende kürzen auf die Restbreite und entfallen unter 30 px; lange
+      Measure-Namen laufen nicht mehr über den Rand.
+    - n1: „Passende Legenden bleiben gleich“ heißt: die ganze Zeile endet mindestens 6 px vor dem Rand (Regel der
+      Gruppeneinträge). Wird es enger, zeigen Legenden mit Teil, Σ oder Hervorhebung weniger Gruppen und dafür diese
+      Einträge.
+    - Tests c574 (18 Legenden von 260 bis 900 px, mit langem ersten Namen und langen Measures, alle im Visual) und c575
+      (KPI-Karten und Tabelle mit langen Titeln im Export). Hash aller 867 Bestands-Stufen weiter gleich; von den
+      B24/B25-Stufen ändert sich nur c558b (m1).
 
-**Backlog IBCS-Templates Teil 3. Neue Schalter stehen standardmäßig aus; bestehende Berichte zeichnen unverändert.**
+- **B13 Teil 1b · Frei wählbare große Kachel (nach IBCS-Blatt 13B, auch die doppelt hohe Berlin-Kachel von 13C und
+  13D).** Vorher: „Erste Kachel groß“ gab nur der ersten Kachel eine Spalte links über die volle Höhe, auf der
+  gemeinsamen Skala; eine andere Kachel ließ sich nicht wählen, nicht über zwei Zeilen spannen und nicht oben rechts
+  setzen, ein Ausreißer (Berlin 344 neben Werten um 80) stauchte alle Kacheln, und in der Ansicht „Nur
+  Abweichungs-Panel“ war die große Kachel ganz aus (Review M1 von Teil 2). Nachher (Format Chart → Small Multiples):
+  - **„Große Kachel (Gruppenname)“** (`chart.multiplesHeroTile`, Text, Standard leer): Name einer Kachel, Groß- und
+    Kleinschreibung egal, auch der Titel der Bezugs- oder Rest-Kachel; unabhängig vom Schalter „Erste Kachel groß“.
+    Leer, unbekannter Name, Stapel, Wasserfall-Stil, Serienlinien und die übrigen Modi: alles wie bisher (SVG-gleich).
+  - **Raster:** n + 1 Plätze (Spaltenzahl siehe „Nach dem Review“); die große Kachel bleibt in ihrer natürlichen Spalte und
+    reicht über zwei Zeilen (in der letzten Zeile rückt sie eine Zeile hoch), die übrigen Kacheln füllen die freien
+    Plätze der Reihe nach, eine Bezugskachel „zuletzt“ nimmt den letzten Platz. Mit den Daten von 13B in Blattreihenfolge
+    entsteht genau das Blatt: Berlin oben rechts über zwei Zeilen, „12 weitere“ rechts in Zeile 3, Durchschnitt unten
+    rechts.
+  - **Gleiche Pixel je Einheit:** Die große Kachel skaliert auf ihre eigenen Werte, die kleinen auf alle übrigen
+    Gruppen. Probeläufe (`measureScaleK`) messen die px je Einheit beider; die Seite mit mehr px je Einheit bekommt
+    eine längere Achse (Domain × f), bis beide gleich sind; ebenso die Abweichungs-Panels (Verfahren und Prüfung siehe
+    „Nach dem Review“). Fest eingestellte Obergrenze (`scale.fixedMax`) und
+    Referenzlinie gelten für beide Seiten. In 13B zeichnen die kleinen Kacheln dadurch 0,60 statt 0,22 px je Einheit.
+  - **Mit „Nur Abweichungs-Panel“** (13C, 13D): eine Δ-Skala für große und kleine Kacheln, angeglichen wie oben
+    (Δ und Δ % getrennt). Die Bezugskachel misst ihre Δ-Skala an einer Kachel des Rasters auf deren Domain, auch wenn
+    sie selbst die große Kachel ist (behebt den Anlass von M1). Fällt eine Rasterkachel auf die normale Ansicht zurück
+    (zu klein), bleibt die große Kachel aus wie bisher. Der Schalter „Erste Kachel groß“ bleibt dort ausgeblendet.
+  - **Zoom:** misst die Kachel in ihrem Platz und zeigt sie auf ihrer eigenen, ungestreckten Achse.
+  - Testmarker (`data-icd`, nur mit großer Kachel): `mult-hero` je Kachel mit `data-role` (`hero` | `peer` | `tile`),
+    `data-group`, `data-kind`, `data-px-per-unit` (Werte-Panel, in Δ-only-Kacheln Δ), `data-px-per-unit-abs`,
+    `data-px-per-unit-rel`, `data-col`, `data-row`, `data-rows`, `data-x/y/w/h`. Tests c533 bis c545; Hash aller 756
+    Bestands-Stufen vorher/nachher gleich. Beschreibung von „Nur Abweichungs-Panel“ nennt die benannte große Kachel.
+  - **Nach dem Review:**
+    - M1: Der Angleich wird geprüft. Ein letzter Probelauf beider Seiten vergleicht jedes Panel, das beide zeichnen
+      (Werte, Δ, Δ %); weicht eines um mehr als 0,1 % ab, bleibt das bisherige Raster statt ungleicher Skalen. Die Suche
+      klammert das Ziel ein (Sekante innerhalb der Klammer, sonst Bisektion, bis 16 Schritte), gesetzt wird nur ein
+      gemessener Faktor; bis zu vier Durchgänge, weil Werte- und Δ-Panel im Gleichmaßstab gekoppelt sind. Vorher pendelte
+      die Sekante zwischen Anteils- und Gleichmaßstab-Aufteilung und endete still mit Faktor 3,4 bzw. 22 zwischen großer
+      und kleinen Kacheln (Berlin-Plan 2,5 × Ist).
+    - M1/m1: Absolutes Δ (`abs`, `abs2`) je Seite wie die Werte: die große Kachel auf ihren eigenen Abweichungen, die
+      kleinen auf denen der übrigen. Der Werte-Angleich streckt das Δ mit; ein runder Δ-Zoom (`×2`) gilt für das ganze
+      Deck (der kleinere der beiden natürlichen, `spanZoom` an `sameScaleSplit`). Die kleinen Kacheln halten keinen
+      Platz mehr für Berlins Δ frei (in c549 endet Kölns Δ-Panel 96 px höher).
+    - m2: Der Zoom zeigt die ungestreckte eigene Domain (große Kachel: ihre Werte, kleine: die der übrigen Gruppen).
+    - m3: Spaltenzahl: unter den Zahlen mit Kacheln ab 220 px Breite und Seitenverhältnis 1 : 2 bis 4 : 1 (die alte
+      Regel immer zulässig) die mit den wenigsten leeren Plätzen, dann die nächste an der alten Regel, dann mehr
+      Spalten; in der Δ-only-Ansicht nur Raster, deren Kacheln Δ-only zeichnen. Sechs Gruppen: 4 × 2 statt 3 × 3.
+    - m4: Die Nulllinie der großen Kachel liegt auf der Nulllinie der Zeile daneben (13C, 13D), wenn ihre Werte es
+      zulassen: untere Domain-Grenze samt 2-%-Rand wie die der kleinen, gestreckt wird nur nach oben.
+    - m5: Balken: die große Kachel reicht über zwei Spalten statt zwei Zeilen (Werteachse waagrecht).
+    - n1: „Erste Kachel groß“ sagt in der Beschreibung, dass ein gefundener Name Vorrang hat. n2, n3: kompakte kleine
+      Kacheln neben einer großen mit Panels und „Überlauf kappen“ in der Doku. n4: Probeläufe je Seite und Domain
+      zwischengespeichert (13B 35 statt 17 ms, Δ-only mit Δ und Δ % 54 statt 35 ms je Update).
+    - Neue Marker-Attribute `data-cols` an `mult-hero`. Tests c546 bis c554 (Repro A bis D des Reviews, m1 bis m6,
+      Top N mit Rest, Rest-Kachel groß, 30 Gruppen, Dunkel, Hochkontrast, Δ-only mit Δ und Δ %, Zoom in der Δ-only-Ansicht);
+      Gleichheit unabhängig an Säulen-, Balken-, Pin- und Linienmaßen gemessen, auch in c535, c536, c538, c539, c543,
+      c544. Fuzz des Reviews (1488 Fälle): 0 ungleich, 1 Rückfall auf das bisherige Raster (Δ-only, Balken, Δ und Δ %, 14 Gruppen,
+      1100 × 560: Schlussprüfung nicht bestanden).
 
-- **Stapel-Blöcke mit Zwischensummen (02A).** Hierarchie Region › Land als Blöcke mit Zwischensumme, Blockanteil, Pfeilen und Zeilenanteil.
-- **Bestand und Fluss, Teil 2 (08E bis 08H).** Letzter Wert statt Summe für Bestände über die Zeit, YTD, „Flüsse vergrößern“ mit Skalenband (08G).
-- **Nur Abweichungs-Panel (13C, 13D).** Jede Kachel zeigt nur ΔØ als Balken oder ΔØ % als Pins auf einer gemeinsamen Skala.
-- **Gestapelte Fläche (08A, Vorlage C07).** Flächen je Serie, Summenlinie mit Punkten, Werte in den Flächen, Seriennamen am Rand.
-- **Kumulierte Linie mit R12 (07C, Vorlage C21).** YTD gegen Plan, gleitende Jahressumme, Monatssäulen auf derselben Skala, Abstandsmarker.
-- **Serienlinien mit Index (07A, Vorlage C22).** Eine Linie je Serie, Index auf 100 am ersten Wert, Start-Ende-Balken.
+- **B20 · Marimekko (nach IBCS-Blatt 02F).** Vorher: 100-%-Balken hatten immer gleich hohe Zeilen, die Größe einer
+  Zeile stand nur im Summenbalken daneben; 02F (Zeilendicke nach Umsatz) war nicht abbildbar. Nachher (Format Chart →
+  Darstellung, nur Balken mit 100 %):
+  - **„Zeilendicke“** (`chart.stackThickness`: `equal` | `total`, Standard `equal`): Mit „Nach Zeilensumme
+    (Marimekko)“ ist jede Zeile so dick wie ihre Summe, die Fläche eines Segments ist sein Wert. Wirkt nur mit
+    gestapelten Balken, gebundener Serie und wirksamen 100 % (keine negative Zelle); bei Werten und bei Säulen ohne
+    Wirkung. Die Zeilen stoßen aneinander, getrennt durch eine Haarlinie (1 px). Σ-Zeile, Zwischensummen und
+    Blockabstand behalten die normale Zeilenhöhe, den Rest teilen die Zeilen nach Summe. Sehr dünne Zeilen bekommen
+    eine Mindestdicke (3 px, Hochkontrast 5 px), der Rest wird neu verteilt; passt nicht einmal die Mindestdicke, steht
+    im Bearbeitungsmodus der Hinweis auf Top N. Zeilen mit Summe 0 entfallen.
+  - **Beschriftung:** Die Segmente zeigen die Werte statt der Anteile (die Dicke trägt die Größe), ebenso der Mix der
+    Σ-Zeile. Ein Segmentwert steht nur, wenn die Zeile mindestens eine Schrifthöhe dick und das Segment breit genug
+    ist, sonst im Tooltip (zusätzlich „Anteil an Gesamt“). Zeilennamen und Zahlen der Spalten werden gierig gesetzt:
+    ein Label entfällt, wenn es ein schon gesetztes berührt; Hervorhebung, Rest-Zeile und dickste Zeile zuerst, dann von
+    oben. Keine überlappenden Zahlen wie auf dem Blatt. Rest-Zeilen samt Zahlen kursiv. Seriennamen in der
+    Schlüsselzeile über den Segmenten der ersten Zeile.
+  - **Summenspalte:** Das Summen-Panel wird zur Zahlenspalte (fette Kopfzeile „Σ AC (↓)“, Zahlen rechtsbündig,
+    Blocksummen und Gesamtsumme fett); Breite aus dem Textmaß. Bedingung wie das Panel (Σ an, ab 280 px Breite).
+  - **„Anteilsspalte“** (`chart.stackShareColumn`, bool, Standard aus, sichtbar bei 100-%-Balken): Spalte „Anteil“ mit
+    dem Anteil jeder Zeile an der Gesamtsumme (eine Nachkommastelle), „100 %“ an der Σ-Zeile, Blockanteil an der
+    Zwischensumme (dann ohne Ellipse). Im Marimekko neben der Zahlenspalte (entfällt zuerst, wenn beide mehr als 30 %
+    der Breite brauchen), ohne Marimekko hinter dem Summenbalken (02D + Anteil).
+  - **Weiter nutzbar:** Sortierung (`sortMode` ac oder series), Top N mit „Rest (n)“, Stapel-Blöcke mit Zwischensummen
+    (eine Dickenskala über alle Zeilen), Small Multiples (Dicke und Anteil je Kachel), FC schraffiert, PL umrandet,
+    Differenzmarker, Hervorhebungsband in Zeilenhöhe, Dunkel und Hochkontrast. Pfeil und Zeilenanteil der
+    Hervorhebung (B10 Teil 2) entfallen im Marimekko (kein Abstand über der Zeile, der Anteil steht in der Spalte).
+  - **Vorlage C25 · Marimekko (02F)**, Galerie-Gruppe „Struktur“, braucht „Stack-Serie“: orientation=bars ·
+    stackNormalize=pct100 · stackThickness=total · stackShareColumn · showTotal · stackTotalRow · sortMode=ac ·
+    stackLegendDirect · ohne Abweichungen. Eine Vorlage mit `sortMode` gilt im selben Rendern als gespeicherte
+    Sortierung.
+  - Geometrie: die Slot-Tabelle aus B10 Teil 2 hat jetzt `slotY`/`slotH` (Zeile: `barW`/`rowH`); mit gleicher Dicke
+    exakt die bisherigen Ausdrücke. Hash aller 701 Harness-Stufen vorher/nachher: geändert nur die Galerie-Stufen
+    c222b, c229, c230 (neue Kachel C25). Testmarker (`data-icd`): Wurzel `data-thickness="total"`, `stack-mekko-row`
+    (`data-cat`, `data-total`, `data-h`, `data-clamped`), `stack-total-col` mit `stack-total-num` (`data-total`),
+    `stack-share-col` mit `stack-share` (`data-share`, `data-i`), `stack-share-block`, `stack-share-grand`,
+    `stack-mekko-skip` (`data-kind` name, total, share, seg), `stack-mekko-hint`; Segment- und Mix-Texte tragen
+    `data-v`, `stack-total-seg` im Marimekko `data-share`. 942 resjson-Keys je Sprache. Tests c960 bis c985.
+  - Abweichungen vom Blatt: Zahlen mit höchstens drei Ziffern (Regel des Visuals seit 1.52: 173 statt 172.5, Summe
+    497 statt 497.2), Seriennamen in der Schlüsselzeile über dem Panel-Titel statt direkt über der ersten Zeile,
+    „Rest of world“ proportional dick (auf dem Blatt dünner als France), keine Säulen-Variante.
+  - **Nach dem Review:**
+    - **Beschriftung in niedrigen Kacheln:** Vorher fiel ein Label weg, sobald die Zeilenmitte zu nah an einem schon
+      gesetzten lag, auch in dicken Zeilen; in 1280 × 190 verlor die 15 px dicke Rest-Zeile Name, Summe und Anteil,
+      während 3-px-Zeilen ihr Label bekamen. Jetzt rutscht das Label in einer Zeile, die dicker als die Schrift ist,
+      innerhalb der Zeile so weit, bis es frei steht; Segmentwerte, Summe und Anteil stehen auf derselben Linie. Die
+      Reihenfolge ist Hervorhebung, Rest-Zeile, dann nach Dicke (dickste zuerst) statt von oben. Name, Summe und Anteil
+      werden gemeinsam gesetzt (Abstand nach der größeren der beiden Schriften), nie mehr ein Name ohne Zahl.
+    - **Vorlage C25 und Sortierung:** Ein Update ohne Host-Echo (Größe, Daten) nach dem Anwenden von C25 ließ die
+      Zeilen unsortiert, bis das Echo kam. Jetzt gilt die Sortierung der Vorlage, solange der Echo-Schutz ihre Werte
+      hält.
+    - **Blockanteil ohne Anteilsspalte:** Mit Blöcken, „Blockanteil“ und Marimekko, aber ohne Anteilsspalte stand kein
+      Blockanteil mehr (1.56 zeigte ihn im Panel). Jetzt steht er in einer Ellipse hinter der Zwischensumme und „100 %“
+      hinter der Σ-Zahl; die Zahlenspalte wird dafür breiter, solange die 30-%-Regel es erlaubt, sonst entfällt er wie
+      die Anteilsspalte. Ganz ohne Spalten (schmal) steht er wie bisher am Balkenende.
+    - **Referenzlinie und Gruppentrenner** lagen hinter den aneinanderstoßenden Zeilen und waren unsichtbar. Im
+      Marimekko liegen beide jetzt über den Zeilen, der Trenner als Linie in Tintenfarbe auf der Haarlinie.
+    - **Differenzmarker:** Das Label saß auf der Grenze zweier Zeilen. Jetzt steht es auf der Beschriftungslinie der
+      Zielzeile, wenn sie mindestens Schrifthöhe + 4 px dick ist; in dünneren Zeilen bleibt es an der Kante.
+    - **Kleinigkeiten:** Panel-Titel im Marimekko „Werte · Länge = Anteil, Dicke = Summe“ statt „Anteile in %“
+      (neuer Key `Title_StackMekko`). Bei gemischten Szenarien (AC und FC) bleibt kein leerer Platz für die
+      entfallende Σ-Zeile. Mit „Beschriftungen anzeigen“ aus entfallen die Segmentwerte, Summen- und Anteilsspalte bleiben
+      (sie sind Tabellenspalten; aus über „Summen-Kopfzeile (Σ)“ bzw. „Anteilsspalte“).
+    - Tests c986 bis c989 (Update ohne Echo, Wechsel C25 → C04, Blockanteil mit und ohne Anteilsspalte, Anteilsspalte
+      mit Blöcken ohne Marimekko, Referenzlinie und Trenner, Beschriftung aus, Differenzmarker, Tooltip, Auswahl,
+      480 × 300), dazu Prüfungen in c967 (Rest-Zeile behält ihre Labels) und c976. Hash aller Stufen: geändert nur
+      B20-Stufen (Titel; c967, c977 Beschriftung; c973 ohne leeren Σ-Platz; c982 Label des Differenzmarkers).
 
-## 1.55.0.0 (2026-11-21)
+- **B18 · Scatter-Zeitpfad mit Quotenstrahlen (Blätter 07D und 07E, Vorlage C23).** Vorher: Der Scatter zeigte je
+  Kategorie einen Punkt; eine Entwicklung über die Jahre ließ sich nur mit dem Play-Button nacheinander zeigen, eine
+  Quote wie „Umsatz je Mitarbeiter“ nur über eine eigene Measure. Nachher:
+  - **„Zeitpfad“** (`chart.scatterPath`, `off` | `line`, Standard `off`, Gruppe „Scatter / Bubble“): Datenvertrag des
+    Play-Modus ohne neue Rolle, Kategorie = Periode (Reihenfolge wie geliefert), Stack-Serie = Einheit, AC = Y,
+    X-Achse = X; ohne Serie ein einziger Pfad. Je Einheit eine dünne Linie (1 px, Gruppenfarbe bzw. AC-Farbe,
+    Hochkontrast Vordergrund) unter den Punkten. Fehlt X oder Y oder liegt ein Punkt außerhalb fixierter Achsen, bricht
+    der Pfad dort; eine Periode ohne Zeile wird durchverbunden. Segmente in eine Prognose-Periode sind gestrichelt,
+    FC-Punkte hohl. Der Name der Einheit steht am Endpunkt (bei Hervorhebung fett, Pfad 2 px), die Gruppen-Legende
+    entfällt. Der Pfad schaltet Bewegungspfeile und PY-Blasen ab; Quadranten und Trend bleiben wählbar.
+  - **„Periodenlabels“** (`chart.scatterPathLabels`, `auto` | `ends` | `all` | `off`, Standard `auto`): Versuchsfolge
+    oben, rechts, unten, links über die gemeinsame Kollisionsliste. Erste und letzte Periode jeder Einheit stehen
+    immer, Zwischenperioden bei `auto` nach Platz, bei `all` immer. Vierstellige Jahre lesen sich als „'17“.
+  - **„Pfeil am Pfadende“** (`chart.scatterPathArrow`, Standard aus) und **„Start-Ende-Abweichungen“**
+    (`chart.scatterPathDelta`, Standard aus): für hervorgehobene Einheiten (ein einzelner Pfad ohne Serie zählt als
+    hervorgehoben) Hilfslinien vom ersten und letzten Punkt zu den Achsen, Δ X als Pfeil unter der X-Achse (neutral),
+    Δ Y als Pfeil rechts neben dem Plot in Gut- bzw. Schlecht-Farbe.
+  - **„Quotenstrahlen (Scatter)“** (`scale.ratioRays`, Text, Liste mit `;`, Gruppe „Scatter-Achsen“) und **„Einheit
+    der Quotenstrahlen“** (`scale.ratioRayUnit`): Strahlen Y = k · X vom Ursprung bis zum Achsenende, hohler Kreis an
+    Austritt und Ursprung, Label „1,00 mEUR/Rep“ über dem Austritt. Die Strahlen ziehen die 0 in beide linearen Achsen,
+    eine automatische Obergrenze endet dann auf einem runden Wert. Quoten ≤ 0 werden ignoriert, auf Log-Achsen ohne
+    Ursprung gerechnet. Kacheln: Strahlen in jeder Kachel, Labels oben nur in der ersten Zeile, rechts nur in der
+    letzten Spalte. Der Tooltip nennt die Quote Y ÷ X jedes Punkts.
+  - **Play:** Mit Play-Button wächst der Pfad bis zum gezeigten Frame (beim Abspielen fließend, ohne Strichelung), die
+    Periodenlabels ruhen während des Abspielens; Exporte zeigen den ganzen Pfad.
+  - **Vorlage C23** (Galerie-Gruppe Zeitverlauf, braucht „X-Achse (Scatter)“): `orientation=scatter`,
+    `scatterPath=line`, `scatterPathLabels=auto`, `scatterColorBy=group`, `scatterQuadrant=off`, `scatterTrend=off`,
+    `scatterArrows=false`, `scatterPlay=false`. Rezept 07E zusätzlich `scale.ratioRays=1; 0,7; 0,35`,
+    `scale.ratioRayUnit=mEUR/Rep`, Achsen 0 bis 20 und 0 bis 14; Rezept 07D zusätzlich `highlight=Trucks`,
+    `scatterPathDelta=true`.
+  - Testmarker (`data-icd`): `scatter-paths`, `scatter-path` (`data-series`, `data-n`), `scatter-path-head`,
+    `scatter-path-labels`, `scatter-path-label` (`data-cat`, `data-series`), `scatter-path-name`,
+    `scatter-path-guides`, `scatter-path-delta` (`data-axis`, `data-v`) mit `scatter-path-delta-head`, `scatter-rays`,
+    `scatter-ray` (`data-k`), `scatter-ray-end` (`data-x`, `data-y`), `scatter-ray-origin`, `scatter-ray-label`,
+    `scatter-hint-path`. Ohne die neuen Optionen sind alle Bestands-Stufen SVG-gleich (Hash aller 701 Stufen; geändert
+    nur die Galerie-Stufen c222b, c222d, c229, c230 und c230b um die Kachel C23). Tests c900 bis c917. 953 resjson-Keys
+    je Sprache für B18 allein, 965 nach dem Merge mit B20.
+  - Abweichungen von den Blättern: Y-Ticks in Fünfer- statt Zweierschritten (bestehende Tick-Regel), die Achsen reichen
+    um den Markerrand über 20 bzw. 14 hinaus (die Strahlen enden trotzdem genau dort), Δ X neutral statt blau, keine
+    Ellipse um „−4“ (Botschaftsmarke des Titels), Ländernamen in 07E rechts statt über dem Endpunkt, wo Platz ist.
+  - **Nach dem Review:**
+    - Kacheln (M1): Strahl-Labels und Δ-Marker verschoben die Plotfläche je Kachel (507 gegen 489 px für X 0 bis 20).
+      Jetzt reserviert jede Kachel den Rand aller Strahl-Labels und der breitesten Δ-Spalte des Decks
+      (`ScatterShared.deltaTys`), auch wenn ihre eigenen Labels nicht stehen; alle Kacheln haben dieselbe Pixelskala.
+      Labels bleiben auf erste Zeile und letzte Spalte beschränkt, die gezoomte Kachel rechnet wie bisher allein.
+    - Play (m1): Auf dem ersten Frame stand fälschlich „je Einheit mindestens zwei Perioden“; der Hinweis prüft jetzt alle
+      Perioden. Δ (m2): Die Δ-Y-Spalte beginnt hinter den rechten Strahl-Labels, Pfeile und Δ-Texte sind Sperrflächen für
+      Namen und Periodenlabels, die Labels reichen nicht mehr in die Δ-Spalte.
+    - Strahl-Labels (m3) weichen einander aus: oben links oder rechts neben den Kreis, rechts unter den Kreis, sonst nur
+      die Zahl, zuletzt entfällt das Label (`data-dropped` an `scatter-rays`, Quote bleibt im Tooltip). Quoten unter 0,1
+      (m4) mit zwei signifikanten Stellen („0,001“ statt „0,00“), auch im Tooltip.
+    - Sortierung (m5): Sind alle Kategorien Jahreszahlen und steigen sie in einer Einheit nicht an, steht im Bearbeitungsmodus
+      „Zeitpfad: Kategorie ist nicht nach Periode sortiert“ (`scatter-hint-path`, `data-kind="order"`,
+      `Hint_ScatterPathOrder`). Beschreibungen (m6): „Quotenstrahlen“ nennt die Dateneinheit („1M“ bei EUR-Daten mit
+      Mio.-Achse), „Periodenlabels“ den Schalter „Datenbeschriftungen anzeigen“; Doku DE/EN ergänzt.
+    - Kleinere Punkte: Auswahl und Cross-Highlight dimmen Pfad, Hilfslinien, Δ und Labels einer Einheit, deren Punkte alle
+      gedimmt sind; Pfad- und Labelgruppen haben `pointer-events="none"`; Periodenlabels meiden alle Pfadsegmente
+      („'17“ von Trucks steht nicht mehr auf dem ersten Segment); „Datenbeschriftungen anzeigen“ aus blendet die
+      Periodenlabels aus; mit Blasen enden die Segmente am Blasenrand (auch beim Abspielen); eine gewünschte, aber nicht
+      mögliche Log-Achse rundet mit Strahlen wie eine lineare; Hochkontrast: AC-Punkte gefüllt, FC-Punkte hohl; bei zwei
+      und mehr hervorgehobenen Einheiten tragen die Δ-Texte den Namen der Einheit.
+    - Tests c918 bis c929 (gleiche Pixelskala in 2 × 2 Kacheln, Frame 0, Δ gegen Labels, nahe Quoten, 300 × 200, kleine
+      Quoten, Zickzack-Hinweis, Beschreibungen, invert, fehlende Zeile, negative Werte, fixierte Achsen, eine Log-Achse,
+      Zoom, Play-Pfad, Cross-Highlight, Segmente, Blasenrand, Hochkontrast, Log-Rückfall, zwei Δ-Einheiten); c903 prüft
+      die Schlecht-Farbe jetzt ausdrücklich. `scale.html`: RAY07E (Steigung im Pixelmaß, gleiche Pixelskala in 3 Kacheln),
+      `export-cases.js`: Blatt `path` (07E mit Strahlen und Δ in allen Größen und Presets). Geändert nur die B18-Stufen
+      c900 bis c917 (Zeiger-Attribut und Labelplätze überall, dazu das Kachel-Layout in c910, die gefüllten AC-Punkte im
+      Hochkontrast c914 und die am Blasenrand gekürzten Segmente in c916). 984 resjson-Keys je Sprache.
+    - Bewusst nicht geändert: mehr als sechs Einheiten wiederholen die Gruppenfarben (Bestandsregel der Palette, die
+      Namen am Endpunkt tragen); im Hochkontrast sind alle Pfade gleichfarbig (Formen je Gruppe bleiben möglich).
+- **B19 · Blasen mit Kreissegmenten und Gesamtblase (Blätter 10E und 10G, Vorlage C24).** Vorher: Eine Blase zeigte
+  nur ihre Größe; „unser Teil am Marktvolumen“ ließ sich nicht in die Blase zeichnen, und eine Summe über alle Blasen
+  einer Kachel gab es nicht. Nachher:
+  - **Neue Rolle „Blasenanteil (optional)“** (`bubbleShare`, Measure, max 1, hinter „Blasengröße VJ“): der Teil jeder
+    Blase, gezeichnet als Kreissegment ab 12 Uhr im Uhrzeigersinn. Der Grundkreis trägt eine helle Tönung der
+    Punktfarbe (28 % gegen das Papier gemischt, deckend, die Deckkraft der Blasen wirkt auf ihn), das Segment die volle
+    Farbe, Umriss und Radiuslinien 1 px in Tinte. Anteil 1 zeichnet einen Vollkreis ohne Radiuslinie, 0 nur den Kreis;
+    Werte außerhalb von 0 bis 1 werden begrenzt (Hinweis im Bearbeitungsmodus). Unter 6 px Radius entfällt das Segment.
+    Prognose-Blasen bekommen ein schraffiertes Segment, PY-Blasen keins. Wert der Blasengröße in der Mitte (wie bisher
+    mit „Wert der Blasengröße“), Kontrast gegen die Tönung; Teil und Anteil in % im Tooltip. Nicht im Play-Modus und
+    nicht mit „Form je Gruppe“. Ohne Blasengröße: Hinweis im Bearbeitungsmodus. Feld-Intro mit 21 Rollen.
+  - **„Blasenanteil als“** (`chart.scatterShareAs`, `value` | `ratio`, Standard `value`, nur mit gebundenem Feld):
+    Wert in der Einheit der Blasengröße (Anteil = Teil ÷ Größe, 23 von 199) oder Quote 0 bis 1.
+  - **„Gesamtblase“** (`chart.scatterTotalBubble`, Standard aus, nur mit Blasengröße): je Kachel bzw. Diagramm eine
+    Blase mit Fläche = Summe der Blasen, Lage = größengewichtetes Mittel von X und Y, Segment = Summe der Teile (Quote ×
+    Größe bei `ratio`). Füllung 6 %, Segment 14 %, Umriss 1 px, Summe in der Mitte, Teil außen an der Segmentmitte,
+    beide als Kollisionsfläche für die Namen. Sie liegt hinter allen Blasen, hat keine Identität (nicht auswählbar,
+    eigener Tooltip, ein Ziehen auf ihr startet die Rechteck-Auswahl), zählt in die Größenskala und in die
+    Überlaufregel aus B12: `scatterMaxRadius` meint dann die größte Gesamtblase, bei Kacheln deckweit. Nicht im
+    Play-Modus und nicht auf dem Zeitpfad.
+  - **„Farbe der Gesamtblase“** (`chart.scatterTotalColor`, Standard #404040, im dunklen Modus #D9D9D9, solange nicht
+    geändert): Umriss, Segment und Schrift. Das Blatt zeichnet Rot (Rezept), das in ChartKitchen sonst für ungünstige
+    Abweichungen steht.
+  - **Legende:** Zeilen „◔ Teil-Name“ (`scatter-legend-share`) und „Σ Größen-Name“ (`scatter-legend-total`) hinter
+    den Gruppen. Hochkontrast: Papierkreis mit Umriss, Segment in Vordergrundfarbe, Gesamtblase gestrichelt.
+  - **Vorlage C24** (Galerie-Gruppe Korrelation nach C10, braucht „Blasengröße“, Mini `bubblepie`):
+    `orientation=scatter`, `scatterQuadrant=off`, `scatterColorBy=group`, `scatterSizeLegend=false`,
+    `scatterValueLabels=true`, `scatterBubbleOpacity=100`, `scatterTotalBubble=true`, `scatterTrend=off`,
+    `scatterArrows=false`, `scatterPath=off`, `scatterPlay=false`, `scale.xRefLine=1` (seit dem Review auch
+    `scatterMaxRadius=100`). Rezept 10E: Kategorie und Stack-Serie = Branche, Small Multiples = Land, zusätzlich
+    `scatterTotalColor=#FF0000`, Gruppenfarben der Branchen, Achsen 0 bis 2 und −2 bis 12.
+  - Testmarker (`data-icd`): `scatter-pie` (`data-share`, `data-small`), `scatter-pie-rim`, `scatter-pie-sector`,
+    `scatter-total` (`data-v`, `data-part`, `data-x`, `data-y`, `data-n`), `scatter-total-sector`,
+    `scatter-total-value`, `scatter-total-part`, `scatter-legend-share`, `scatter-legend-total`, `scatter-hint-share`
+    (`data-kind` `roles` | `range`). Ohne die neuen Optionen und ohne die Rolle sind alle Bestands-Stufen SVG-gleich
+    (Hash aller 756 Stufen; geändert nur das Feld-Intro c203, c206, c227, c236 um die neue Rolle und die Galerie c221e,
+    c222d, c230 um die Kachel C24; c222 blättert jetzt drei Seiten). Tests c930 bis c946. 983 resjson-Keys je Sprache
+    (Endstand nach den Reviews 987).
+  - Abweichungen von den Blättern: Die Gesamtblase liegt hinter den Blasen (Blatt: halbtransparent darüber), Summe
+    200 statt 199 (das Blatt rundet), Standardfarbe neutral statt Rot, die Größenwerte stehen nur mit „Wert der
+    Blasengröße“ in den Blasen. 10G: die Kacheln tragen den Scatter-Titel und Achsentitel, bei 4 × 6 Kacheln auf
+    1280 × 720 bleibt deshalb wenig Plothöhe, und der Radius ist auf ein Fünftel davon gedeckelt (B12); die meisten
+    Blasen fallen dann unter 6 px und zeigen kein Segment.
+  - **Nach dem Review:**
+    - Leerer Anteil (M1): Mit Blasenanteil wird jede Blase mit positiver Größe als Torte gezeichnet; ein leerer Anteil
+      (BLANK in DAX) ist die helle Tönung ohne Segment (`data-share=""`), nicht mehr eine volle Blase in Vollfarbe, die
+      sich wie 100 % las. Tooltip dann ohne Teil und Anteil.
+    - Lesbarkeit der Vorlage (M2), beides umgesetzt: Die Radiusgrenze (automatisch 22 px bzw. „Max. Blasenradius“) gilt
+      jetzt für die größte Einzelblase, die Gesamtblase wächst flächentreu darüber hinaus, höchstens auf 40 % der
+      kürzeren Plotkante (die Überlaufregel hält sie im Panel); vorher belegte die Gesamtblase den Radius und alle
+      Blasen schrumpften. Dazu schreibt C24 `scatterMaxRadius=100` (die Fünftel-Regel deckelt nach Kachelgröße).
+      Begründung: Die Radiusregel allein ließe C24 bei 22 px (für ein Portfolio zu klein), der Radius in der Vorlage
+      allein hätte weiter jede Blase geschrumpft, sobald jemand die Gesamtblase einschaltet. c930 und c945 treffen 10E
+      jetzt ohne Handradius (IT 97 px, Gesamtblase 155 px auf 1280 × 720).
+    - Formate (m1): Teil und Σ Teil im Format des Anteils-Measures (eigener Formatierer über Teile und Teilsummen;
+      bei `ratio` steht Σ Teil in der Einheit der Größe). Teil 2,5 liest sich „2,5“ statt „3“.
+    - Gesamtblase (m2): erst ab zwei Blasen in der Kachel (wie Blatt 10G); Kreis und Segment bleiben hinter den
+      Blasen, Summe und Teil stehen in einer Ebene über den Marken (`scatter-total-labels`, ohne Zeiger); der Teil
+      weicht den Werten in den Blasen aus (entlang des Segments, dann um den Kreis).
+    - Abschalten (m3): Hinweise im Bearbeitungsmodus `scatter-hint-share` mit `data-kind="off"` (Segmente im Play-Modus
+      oder mit „Form je Gruppe“) und `data-kind="total-off"` (Gesamtblase im Play-Modus oder auf dem Zeitpfad); im
+      Formatbereich verschwinden „Blasenanteil als“ bei Play und Formen, „Gesamtblase“ und ihre Farbe bei Play und Pfad.
+    - Gesamtteil (m4) aus den gekappten Anteilen × Größe, passt also zu den gezeichneten Segmenten; eine Quote über 1
+      bekommt den Hinweis „0 bis 1 erwartet (0,24 statt 24)“.
+    - Werte (m5) in Tortenblasen mit Halo in der Tönung, im Hochkontrast mit Papier-Halo (gelb auf gelbem Segment war
+      halb unsichtbar).
+    - Kleinere Punkte: Anteil knapp unter 1 zeichnet den Vollkreis (vorher konnte der Bogen verschwinden); FC-Segment
+      schraffiert in der Gruppenfarbe; der Paneltitel nennt mit Gesamtblase die größte Einzelblase („max 79“ statt
+      „max 200“); `Tip_Total` im Code wie in resjson; `aria-label` der Tortenblasen mit Größe und Anteil; Doku nennt das
+      10G-Rezept und das Verhalten bei Auswahl.
+    - Tests: c930, c933 (prüft jetzt exakt 90 px für die größte Einzelblase), c937 (10G-Rezept auf 1920 × 1080 mit
+      Radius 40, mindestens 60 % der Blasen mit Segment; das Visual legt 24 Kacheln als 5 × 5 an), c945 sowie neu c947
+      bis c959 (leerer Anteil, C24 pur, Formate, Summe über den Marken und Kachel mit einer Blase, Abschalten und
+      Formatbereich, gekappte Teile und Quote als Prozentzahl, Halo, FC-Schraffur, Zoom, Log-X, fixierte Achsen,
+      Cross-Highlight, Ziehen auf der Gesamtblase, Export ohne Hinweise, Vorlagenwechsel C24 → C10, Vollkreis,
+      `aria-label`, Paneltitel). `scale.html`: BUB10E (Fläche ∝ Größe für Einzel- und Gesamtblasen, Winkel);
+      `export-cases.js`: Blatt `bubbles` (10E France mit C24). Geändert nur B19-Stufen. 987 resjson-Keys je Sprache
+      (`Hint_ScatterShareRatio`, `Hint_ScatterShareOff`, `Hint_ScatterTotalOff`).
+    - Rezept 10G: 1920 × 1080, `scatterMaxRadius=40`, sonst wie 10E; 24 Kacheln stehen als 5 × 5, Kacheltitel und
+      Achsentitel kosten Höhe. Seit B24 gilt das Rezept mit `multiplesColumns=6` (4 × 6 wie das Blatt) und
+      `scatterMaxRadius=50`.
+    - Nicht geändert: Im Export zeigen Small-Multiples-Kacheln weiter ihren Zoom-Knopf „⤢“ (Befund des
+      Export-Falls, betrifft alle Kachel-Modi, nicht B19; der B19-Exportfall ist deshalb ein einzelnes Diagramm).
+      Behoben mit B25, das Blatt `bubblesMult` prüft die Blasenkacheln im Export.
 
-**Backlog IBCS-Templates Teil 2: weitere Blätter direkt abbildbar. Neue Schalter stehen standardmäßig aus;
-bestehende Berichte zeichnen unverändert, außer wo unten als Verhaltensänderung genannt.**
+- **Demo-Galerie.** Vorher: Die Demo-Galerie (Leer-Zustand „Demo“ und Hub-Seite „Demo ansehen“) zeigte nur 13 der
+  14 Modi; Bestand & Fluss (seit 1.55) fehlte. War der Modus gewählt, blieb die Subline „Als Nächstes: … in die
+  Feldliste ziehen“ ohne Felder, und die Hero-Stufe zeigte Säulen statt des aktiven Modus. Hub und Tour nannten noch
+  „13 Chart-Typen“ und „17 IBCS-Vorlagen“. Nachher: Bestand & Fluss ist die 14. Kachel (am Ende, die übrigen behalten
+  ihren Platz) mit der Miniatur der Vorlage C20, Nutzen „Kasse, Personal, Lager: Bestand und Flüsse“ und den Feldern
+  „Kategorie (Zeit), AC, Stack-Serie, Waterfall-Typ“; ein Klick setzt
+  `chart.orientation = stockflow`. Die Tour-Karte „Zeitreihen“ zeigt die Miniatur dazu. Die Zahl der Modi (Einträge
+  im Dropdown) und der Vorlagen (Kacheln der Vorlagen-Galerie) steht als `{0}` in den Texten und wird gezählt, statt
+  fest im Text zu stehen. Die Vorlagen C07, C21, C22, C23 und C25 hatte die Vorlagen-Galerie schon; die Demo-Galerie
+  zeigt Modi, keine Varianten, daher dort keine weiteren Kacheln (C24 folgt mit B19 in der Vorlagen-Galerie).
+  Neue Keys `Demo_Use_StockFlow`, `Demo_F_StockFlow`; geändert `Hub_DemoDesc`, `Tour_1_T` bis `Tour_4_T`, `Tour_1_B`,
+  `Tour_11_B`. Tests c990 bis c999, c227b zählt 14 Kacheln.
 
-- **Stapel-Struktur (01D, 01E, 02B bis 02E).** „Stapel-Skala“ 100 % mit Anteilen, Σ-Zeile im Stapel, Summen-Panel bei
-  100 %-Balken, Seriennamen links der ersten Säule, Sortierung nach erster Serie, Anteils-Klammer um die ersten N Zeilen (02C).
-  Verhaltensänderung: Top N bei Stapelbalken reiht ganze Kategorien; gespeichertes „Nach AC“ sortiert Stapelbalken nach der Summe.
-- **Differenzmarker und zweite Überleitung (01A, 01B, 05X).** `chart.diffMarkers`, z. B. „2025 > 2026“ oder
-  „2025 > 2026@Software“: Niveaulinie, Differenzbalken, Δ und Δ %; `chart.bridgeSecondNet` zeigt in der integrierten
-  Brücke die Abweichung zur zweiten Basis.
-- **Portfolio-Blasen (10A, 10B, 10D).** Wert in der Blase, Blasenradius, Deckkraft, Gruppenfarben 1 bis 6, Hervorhebung als
-  Farbe, neue Rolle „Blasengröße VJ“ für PY-Blasen mit eigener Größe.
-- **Small Multiples gegen Durchschnitt (13A, Teil von 13C).** Bezugskachel als Durchschnitt, zuletzt und hinterlegt, eigene
-  Titel mit {n}; „Abweichungsbasis der Kacheln“ = Durchschnitt aller Kacheln (ΔØ).
-- **Bestand und Fluss, Teil 1 (08E bis 08H).** Neuer Diagrammtyp mit Vorlage C20: Zu- und Abflüsse um die Nulllinie,
-  Bestandslinie mit Fläche, Netto-Panel im selben Maßstab, gruppierte Zeitachse; Zeilentypen `stock`, `inflow`, `outflow`.
-- **Verhaltensänderung:** Reine Planperioden tragen ihren PL-Wert und das Kürzel „PL“ (z. B. Monatsbild mit Planmonaten).
+## 1.56.0.0 (2026-11-22, Backlog IBCS-Templates Teil 3)
 
-## 1.54.0.0 (2026-11-19)
+- **B13 Teil 2 · Nur Abweichungs-Panel (Blätter 13C und 13D).** Vorher: Kacheln gegen den Durchschnitt zeigten
+  unter dem ΔØ-Panel immer auch ihre Säulen, 13C und 13D waren nur teilweise abbildbar. Nachher:
+  - **„Nur Abweichungs-Panel“** (`chart.varianceOnly`, bool, Standard aus, Gruppe „Small Multiples“, nur Säulen und
+    Balken ohne Stapel und ohne Wasserfall-Stil, wirkt nur mit Small Multiples): Jede Gruppen-Kachel zeigt nur ihr
+    Abweichungs-Panel, mit „Absolute Abweichung“ die ΔØ-Balken (13C), mit „Relative Abweichung“ die ΔØ %-Pins (13D),
+    mit beiden zwei Panels. Alle Kacheln teilen eine Δ-Skala über die gezeichneten Kacheln ohne Bezugskachel (eine
+    summierte Σ-Abweichung staucht die Skala nicht). Kategorie- und Szenario-Beschriftung stehen unten, helle
+    Hilfslinien führen von jeder Marke zur Kategoriezeile, die Plan-Grenze läuft durch das Panel. Wirkt auch mit der
+    Szenario-Basis (ΔPY bzw. ΔPL).
+  - **Bezugskachel:** behält ihre Säulen über die ganze Höhe auf eigener Skala. Mit absolutem Δ nutzt sie den px-Wert
+    je Einheit der ΔØ-Panels (gemessen an einer Gruppen-Kachel gleicher Größe), wenn ihre Werte hineinpassen, sonst
+    eine runde Verkleinerung mit Faktor im Panel-Titel („AC · PL ×0,5“). Nur mit Δ % gibt es keinen Vergleich, sie
+    skaliert für sich.
+  - **Plan-Notation:** Planjahre bleiben wie in Teil 1 umrandet mit blasser Füllung (Balken) bzw. mit hohlem Kopf (Pins).
+  - **Ausgeschaltet in dieser Ansicht** (ganze Kachelgruppe): Kommentar-Marken, Hervorhebungsband, Differenzmarker (B09),
+    Jahressäule (B05), Σ-Kopf, Referenzlinie, gleitender Durchschnitt und Kombi-Linie der Gruppen-Kacheln, doppelte
+    Abweichung. Kacheln unter 110 px Höhe (Säulen) bzw. 240 px Breite (Balken) fallen auf die normale Ansicht zurück.
+  - Testmarker (`data-icd`): `var-only` je Δ-Kachel (`data-px-per-unit`, `data-panels` = `abs`, `rel` oder beides),
+    `var-only-fallback`, `var-only-ref` an der Bezugskachel (`data-px-per-unit`, `data-factor`, `data-k-delta`),
+    `var-only-guides` mit `var-only-guide`. Mit der Option aus sind alle 485 Harness-Stufen SVG-gleich. Tests c700 bis
+    c710. 838 resjson-Keys je Sprache. Abweichungen zu den Blättern: Berlin über zwei Zeilen (13B-Heldenkachel) fehlt,
+    Panel-Titel „ΔØ“ oben links statt rechts an der Nulllinie, Kategoriebeschriftung nach Platz statt fest jedes
+    sechste Jahr.
+  - **Nach dem Review:** Kacheln, die zu klein für die Δ-Ansicht sind, zeigen jetzt wirklich die normale Ansicht.
+    Vorher nahm die Bezugskachel dort eine eigene, nicht ausgewiesene Skala, die Δ-Skala ließ eine summierte
+    Σ-Abweichung weg und Kommentar-Marken, Hervorhebungsband und Differenzmarker fehlten; jetzt fällt die Bezugskachel
+    mit zurück und alles ist SVG-gleich mit der Ansicht ohne Option (`var-only-fallback` trägt `data-px-per-unit`).
+    Die Heldenkachel ist in der Δ-only-Ansicht aus und im Formatbereich ausgeblendet, ebenso die doppelte Abweichung:
+    Eine größere Heldenkachel zeichnete Δ auf anderem px-Wert je Einheit, und als Bezugskachel maß sie ihren Peer in
+    der Heldenzelle („×0,5“ im Titel statt des wahren ×1,32); jetzt misst die Bezugskachel immer eine Gitterkachel
+    gleicher Größe (im Zoom die gezoomte Gruppe). Δ % steht in Δ-Kacheln ganzzahlig (Blatt 13D, vorher eine
+    Nachkommastelle mit überlappenden Labels bei Dichte „alle“). Hochkontrast: Plan-Δ mit gestricheltem Rand (Balken)
+    bzw. Stiel (Pins), günstige bleiben gefüllt (vorher wie ungünstiges Δ hohl). Hilfslinien nur an beschrifteten
+    Kategorien. Die Bezugskachel beachtet ein festes Maximum der Werteachse (`scale.fixedMax`, mit Kappung als hartes
+    Ende) und zeigt bei Mittelwert-Aggregation keinen Σ-Kopf mehr. Der Schalter ist ohne absolute und relative
+    Abweichung ausgeblendet. Die Hervorhebung als Ellipse bleibt in den Δ-Kacheln (13C markiert Zahlen, nur das Band
+    entfällt). Tests c711 bis c725; geändert: c701 (Standarddichte, ganzzahlige Δ %), c705 (Ø-Kachel ohne „Σ 100“),
+    c706 (Bezugskachel fällt mit zurück), c709 (Hochkontrast-Signatur).
 
-**Backlog IBCS-Templates: mehr Blätter direkt abbildbar. Neue Schalter stehen standardmäßig aus;
-bestehende Berichte zeichnen unverändert, außer wo unten als Verhaltensänderung genannt.**
+- **B10 Teil 2 · Stapel-Blöcke mit Zwischensummen (nach IBCS-Blatt 02A).** Vorher: Gestapelte Balken mit Kategorie-Hierarchie (Region › Land) zeigten jede Zeile als „Europe · Switzerland“ in einer Liste, Sortierung und Top N wirkten über alle Zeilen, und es gab keine Zwischensumme je Region, keinen Blockanteil und keine Pfeile. Nachher (Format Chart → Darstellung, nur Balken mit Hierarchie):
+  - **„Stapel-Blöcke“** (`chart.stackBlocks`: `off` | `gap` | `subtotals` | `subtotalsButLast`, Standard `off`): Die erste Kategorie-Ebene bildet Blöcke, die Zeilen zeigen nur die unteren Ebenen („Switzerland“, bei drei Ebenen „DACH · Switzerland“). „Abstand zwischen Blöcken“ setzt eine halbe Zeile zwischen die Blöcke; „Zwischensumme je Block“ hängt unter jeden Block eine fette Summenzeile mit Linie, Blockname, Summe je Serie (Farbfeld) und Blocksumme („Europe 1.120 · 1.107 · 871 = 3.098“), bei 100 % einen Balken mit dem Blockmix; „Zwischensummen außer letztem Block“ lässt sie am letzten Block weg (wie 02A, dort folgt die Σ-Zeile). Ein Block mit gemischten AC-, FC- und PL-Zeilen bekommt keine Zwischensumme (Regel der Σ-Zeile). Sortierung und Top N wirken je Block, „Rest (n)“ bleibt im Block, die Blöcke folgen bei Sortierung der Blocksumme (absteigend), sonst der Datenreihenfolge; Rest-Zeilen („Rest of Europe“) erkennt die Regel am Blattnamen. Mit Blöcken entfallen die Anteils-Klammer und die Gruppentrenner (`groupEvery`); Differenzmarker finden Zeilen auch über den Blattnamen. Im Summen-Panel bei 100 % steht in der Zwischensummen-Zeile nur die fette Blocksumme.
+  - **„Blockanteil“** (`chart.stackBlockShare`, Standard aus, nur mit Zwischensummen): Anteil des Blocks an der Gesamtsumme in einer Ellipse hinter der Blocksumme („83 %“), „100 %“ hinter der Σ-Zeile und über hervorgehobenen Zeilen deren Anteil („USA 8 %“).
+  - **Pfeil an hervorgehobenen Zeilen:** Bei `highlightStyle` = Ellipse und eingeschalteten Stapel-Blöcken zeigt ein Pfeil ▼ auf das Balkenende hervorgehobener Zeilen (vorher nur fetter Name), auch per Blattname („Switzerland, USA“). Gestapelte Balken ohne Blöcke bleiben wie 1.55 (nur fetter Name).
+  - Mit `off` zeichnet alles wie 1.55, auch mit Hierarchie. Positionen laufen jetzt über eine Slot-Tabelle; SVG-Hash aller 485 bestehenden Harness-Stufen vorher und nachher gleich. Bekannte Abweichungen zum Blatt: Linie über der Zwischensumme über die volle Breite (Blatt: kurz), Zahlen der Rest-Zeilen aufrecht, Blocksumme mit „=“, Ellipse um ein einzelnes Segment nicht abgebildet, Blöcke nur für Balken. Rezept 02A: `orientation=bars`, `sortMode=ac`, `stackBlocks=subtotalsButLast`, `stackBlockShare=true`, `stackTotalRow=true`, `stackTotalLabel=World`, `highlight=Switzerland, USA`, `highlightStyle=ellipse`.
+  - Tests c830 bis c849c (Render-Harness).
+  - **Nach dem Review:**
+    - **Aufklappen:** Power BI liefert ohne Drill nur die oberste Ebene. Mit `stackBlocks` ≠ `off`, gebundener Stack-Serie und drillbarer Kategorie klappt das Visual die Hierarchie jetzt selbst auf (wie Tabelle und GuV über `autoExpandHierarchy`, einmal je Feld-Konstellation, ein Hochklappen des Nutzers bleibt). Gestapelte Balken ohne Blöcke klappen nie auf, bestehende Berichte ändern sich nicht. „Stapel-Blöcke“ steht im Formatbereich schon bei drillbarer Kategorie (vorher erst, wenn zwei Ebenen geliefert waren). Im Harness geprüft über einen Drill-Spion (c851); im Desktop noch nicht verifiziert.
+    - **Nachbarzeile:** Liegt eine hervorgehobene Zeile unter einer längeren Zeile desselben Blocks (bei Sortierung der Normalfall), steht der Zeilenanteil rechts neben der eigenen Summe auf Zeilenhöhe und der Pfeil ist höchstens so hoch wie der Zeilenabstand (unter 6 px entfällt er). Vorher lagen beide auf dem Balken und der Summe der Zeile darüber (c852).
+    - **Negative Summen:** Ist ein Block oder die Gesamtsumme negativ, entfallen alle Anteile (vorher „126 %“ und „−26 %“), ebenso der Anteil einer negativen Zeile (c853).
+    - **Pfeil nur mit Blöcken** (c854, siehe oben). Rest-Zeilen bei drei Ebenen („DACH · Rest of DACH“) erkennt die Regel am Blattnamen: kursiv und bei Sortierung am Blockende (c856, Stufe c846 entsprechend geändert).
+    - **Dunkles Erscheinungsbild (Fix seit 1.55):** Die Stapel-Rampe lief auch im Dunkelmodus vom hellen AC-Ton zu Hellgrau, die Werte der hellen Segmente standen hell auf hell. Jetzt läuft sie zum dunklen Grau, die Textfarbe folgt dem Ton (höherer Kontrast), gemeinsam mit der gestapelten Fläche. Betrifft gestapelte Säulen und Balken im Dunkelmodus (keine bestehende Harness-Stufe betroffen); hell und Hochkontrast unverändert (c855).
+    - Beschreibung: mit Sortierung folgen die Blöcke der Blocksumme, sonst der Datenreihenfolge; Top N zählt je Block. es-ES „Proporción del bloque“ statt „Cuota“.
+    - Tests c851 bis c856.
+    - **Schalter „Hierarchie automatisch aufklappen“ (Schlussrunde):** stand nur in der Gruppe „Tabelle“ und war bei Balken nicht zu erreichen. Mit `stackBlocks` ≠ `off` steht er jetzt in „Darstellung“ direkt nach „Stapel-Blöcke“, sonst wie bisher in „Tabelle“ (ein Schalter, je nach Modus in einer Gruppe); die Beschreibung nennt Balken und Fläche (c857).
 
-- **Neue Vorlagen C14 bis C19** (Gruppe „Rangfolgen gegen Plan“): C14 Balkentabelle nach ΔPL (04A), C15 nach ΔPL % (04B),
-  C16 nach AC (04C), C17 Kategorie-Brücke waagerecht (06E), C18 Abweichungs-Scatter ΔPY % gegen ΔPL % (10F),
-  C19 Säulen gegen Plan mit Jahressäule (03B). Neu: Tabelle „Σ-Zeile als Szenario-Legende“ (`tableTotalLegend`);
-  Vorlagenwechsel setzt Einstellungen der vorherigen Vorlage auf Standard zurück.
-- **Jahressäule mit eigener Skala (03A, 03B).** `chart.yearColumn`: Σ-Säule AC + FC gegen PY bzw. PL rechts neben den
-  Monaten auf einem runden Bruchteil der Monatsskala, mit Skalenband; dazu `chart.yearColumnLabel` und
-  `chart.scenarioLabels`.
-- **Sortierung nach |Δ|, Δ, Δ % oder AC mit fester Rest-Zeile (06F bis 06H, 04A bis 04C).** Neue Property
-  `chart.sortMode` (Kategorie-Brücke, Wasserfall-Brücke, Balken); Rest-Zeilen (Rest, Others, Sonstige …) bleiben am Ende.
-  `chart.sortByImpact` bleibt als Altbestand, Berichte bis 1.53 zeichnen unverändert.
-- **Szenario-Notation im Stapel (01C).** Forecast schraffiert, Plan als getönter Umriss mit eigener Summe, Trennlinien
-  zwischen AC, FC und PL, Referenzlinie und Kommentar-Marker auch im Stapel. Verhaltensänderung: Plan ohne Ist,
-  Referenzlinie und „Trennlinie alle N“ im Stapel werden jetzt gezeichnet.
-- **Kleinteile.** „Art der Hervorhebung“ (`chart.highlightStyle`): Ellipse statt Band (04A, 06E); Margen, die auf null
-  runden, zeigen „0,0 %“ ohne Minus.
+- **B11 Teil 2 · Bestand und Fluss: Aggregation über die Zeit, YTD, Fluss-Zoom (Blätter 08E bis 08H, Zoom nach 08G).** Vorher: Jede Zusammenfassung über die Zeit war eine Summe, auch für Bestände (Jahressäule, Tabellenbaum, Trend-Perioden, Kartenwert „Summe“, Σ-Kopf); im Modus `stockflow` war der YTD-Knopf gesperrt; neben einem großen Bestand (Headcount 255 bis 275) blieben Zu- und Abgänge wenige Pixel hoch; widersprüchliche Daten (Bestandsänderung ≠ Netto) fielen nicht auf. Nachher:
+  - **„Aggregation über die Zeit“** (`chart.timeAggregation`, `sum` | `last`, Standard `sum`, Gruppe „Daten & Zeit“, sichtbar in Säulen, Linie, Tabelle, Karten und Bestand & Fluss): Mit `last` nehmen YTD/QTD/R12 (keine laufende Summe, der YTD-Knopf ist dann gesperrt), die Jahressäule (Beschriftung „Ende“ statt „Σ“, Δ des letzten Monats), der Tabellenbaum samt Σ-Zeile und Matrix-Σ, über die Trend-Rolle zusammengeführte Perioden, der Kartenwert „Summe“ und der Σ-Kopf („Ende 263“) den letzten Wert: die letzte Periode mit Ist oder Forecast, sonst die letzte mit Plan oder Vorjahr. **Zeilen mit dem Token `stock` tun das immer**, auch mit `sum`; über Einheiten, Regionen, Spaltengruppen und Small-Multiples-Kacheln bleibt ein Bestand eine Summe.
+  - **YTD im Modus `stockflow`:** `chart.cumulative` und der YTD-Knopf kumulieren die Flüsse je Art (Ist, danach Plan angehängt), der Bestand bleibt wie geliefert; YTD setzt bei Monatsnamen am Fiskaljahresbeginn zurück, sonst beim Wechsel der obersten Hierarchie-Ebene (Jahr). Gesperrt nur noch bei nur Bestandszeilen.
+  - **„Flüsse vergrößern“** (`chart.sfFlowZoom`, Standard aus): Flüsse und Netto mit dem größten runden Faktor aus 2, 4, 5, 10 … , der die vergrößerten Flüsse unter einem Drittel des Bestands hält; ein Skalenband zeigt denselben Wert im Bestands- und im Fluss-Maßstab, „×5“ steht an Netto-, Zu- und Abfluss-Namen. Ein Faktor für alle Kacheln.
+  - **Konsistenzhinweis** im Bearbeitungsmodus, wenn Bestand[t] − Bestand[t−1] vom Netto[t] abweicht (Toleranz eine halbe Einheit der Beschriftung; nicht bei YTD und nicht in Σ-, Ø- und Rest-Kacheln).
+  - **Verhaltensänderungen:** Ein Bericht mit `stock`-Zeilen und Jahressäule, Tabellenbaum, Trend-Rolle oder Kartenwert „Summe“ zeigt jetzt den letzten Wert statt der Summe; im Modus `stockflow` ist der YTD-Knopf frei (Stufe c610 entsprechend angepasst). Ohne `stock`-Zeilen und mit Standardwerten zeichnen alle Stufen SVG-gleich.
+  - Tests c730 bis c743.
+  - **Nach dem Review:**
+    - **Letzter Wert nur über Zeitebenen.** Vorher nahm das Token `stock` (und `timeAggregation` = `last`) im Tabellenbaum, in der Σ-Zeile und in der Matrix auch über Strukturebenen den letzten Wert (Bilanz Gruppe › Konto: Assets 300 statt 600, Σ Total 250 statt 1.000; Konto › Monat: Σ Total 320 statt 440; Matrix mit vier verschiedenen Regeln). Nachher gilt der letzte Wert nur über Ebenen, deren Beschriftungen Perioden sind (Jahr, Quartal, Monatsname, Woche, Datum, ein- bis zweistellige Zahl), in Zeilen wie in Matrix-Spalten (Quartale als Spalten: Σ-Spalte = letztes Quartal). Konten, Regionen, Werke summieren, auch für `stock`-Zeilen und für ausdrücklich gewähltes `last`. Gemischte Kinder (Struktur unter einem Knoten, Zeit darunter) summieren je Periode und nehmen dann die letzte Periode mit Ist oder Forecast. **Verhaltensänderung:** eine flache Tabelle oder ein Baum ohne Periodenebene zeigt mit `timeAggregation` = `last` wieder die Summe.
+    - **YTD im Modus `stockflow` über die gemeinsame Periodenachse.** Vorher lief die laufende Summe je Flussart über die vorhandenen Zeilen der Art; fehlte eine Zeile (leere Measure, im Langformat der Normalfall), setzte YTD nicht zurück (Abgänge Feb 2026 −32 statt −2, Kopf „Σ Layoffs 54“ statt 24) und Monate ohne eigene Zeile hatten kein Segment. Nachher läuft jede Art über alle Perioden der Kachel ab ihrem ersten Auftreten, fehlende Perioden bekommen eine Zeile mit dem laufenden Wert (Szenario der Periode, keine Auswahl); Zeilen mit laufendem Wert 0 entfallen. Folge: auch Tage ohne Bewegung (08E, Wochenende) zeigen jetzt ihr YTD.
+    - Kleinigkeiten: Tooltip der Jahressäule mit letztem Wert in einem FC-Monat nennt „FC“ statt „AC&FC“.
+    - Tests c744 bis c751.
+
+- **B16 · Gestapelte Fläche (Blatt 08A).** Vorher: Blatt 08A ließ sich nur als gestapelte Säulen (C01) bauen, ohne Flächen, ohne Summenlinie und ohne Werte in den Flächen; die Vorlage C07 war reserviert. Nachher:
+  - **„Stapel-Form“** (`chart.stackShape`, „Säulen“ | „Fläche“, Standard Säulen, Formatbereich Chart → „Darstellung“, nur bei Säulen): Mit gebundenem Feld „Stack-Serie“ zeichnet „Fläche“ denselben Stapel als gestapelte Fläche über die Zeit. Datenvertrag, Serienreihenfolge (wie geliefert, erste Serie unten und am dunkelsten), Small-Multiples-Skala und 100 % (`stackNormalize`) bleiben wie bei den Säulen. Ein Punkt je Periode in der Mitte der Periode; das Blatt setzt die Punkte auf die Monatsgrenze, ChartKitchen ordnet Stromgrößen ihrer Periode zu (bewusste Abweichung). Je Serie und Szenario-Lauf eine geschlossene Fläche mit Trennlinien in Papierfarbe, darüber die Nulllinie.
+  - **„Summenlinie“** (`chart.areaTotalLine`, Standard an): Linie mit Punkt und Summe je Periode über dem Stapel (Ist gefüllt, Forecast schraffiert, Plan hohl), Summenlabels nach Priorität (letzte, erste, Hervorhebung, Szenariogrenze, Maximum und Minimum, dann nach Platz). Bei 100 % nie.
+  - **„Werte in den Flächen“** (`chart.areaValueLabels`, „Automatisch (ausdünnen)“ | „Erste und letzte Periode“ | „Aus“, Standard automatisch): ein Wert nur, wo die Fläche mindestens Schrifthöhe plus 2 px hoch ist; Werte an den Enden stehen innerhalb der Fläche; Textfarbe nach Kontrast.
+  - Seriennamen rechts neben der letzten Periode auf halber Höhe ihres Bandes (mit `stackLegendPos` = „Links“ links neben der ersten), ohne Überlappung; passen sie nicht oder bei Small Multiples die Legendenzeile wie im Stapel. Achsengruppen aus der Kategorie-Hierarchie (Jahr unter dem ersten Monat, kurzer Trennstrich am Jahreswechsel; „Achsengruppen“ `axisGroups` gilt jetzt auch hier).
+  - Szenarien wie B06: das Stück zwischen zwei Punkten trägt das Szenario des rechten Punkts; Forecast in der Serienschraffur, Plan getönt mit Umriss; Grenzstrich am letzten Punkt davor, Szenario-Kürzel unter der Achse.
+  - Durchgehend negative Serien stapeln unter null (die Summenlinie zeigt das Netto); wechselt eine Serie das Vorzeichen, bleibt es bei gestapelten Säulen mit Hinweis im Bearbeitungsmodus. Eine Periode ohne Werte unterbricht Flächen und Linie, eine einzelne Periode zwischen Lücken wird als schmaler Stapel gezeichnet, eine fehlende Zelle zählt 0. Ohne Serie bleiben einfache Säulen (Hinweis im Bearbeitungsmodus), bei zu wenig Platz ein Platzhinweis.
+  - Tooltip je Periode und Serie mit Anteil und Periodensumme, Auswahl und Cross-Highlight über eine unsichtbare Zelle (abgeblendet wird mit einem Papierschleier), Kommentar-Marker über dem Summenpunkt, Hervorhebung als Band oder als Ellipse um die Summe, Hochkontrast mit Papierfüllung und Umrissen.
+  - **Vorlage C07 · Gestapelte Fläche (08A)**, Galerie-Gruppe „Zeit“: orientation=columns · stackShape=area · areaTotalLine · areaValueLabels=auto · stackLegendDirect · stackLegendPos=end · showTotal=false · scenarioLabels. Die Blatt-Reihenfolge (Priority 1 oben) entsteht über die Sortierung der Serienspalte im Modell (Priority 6 zuerst); die Töne folgen der Lieferreihenfolge, die oberste Serie ist am hellsten (auf dem Blatt am dunkelsten).
+  - Mit `stackShape` = „Säulen“ (Standard) zeichnen alle bisherigen Stufen unverändert (SVG-Hash). Nicht abgebildet: Differenzmarker und YTD in der Fläche, liegende Variante, Seriennamen nur in der letzten Kachel einer Small-Multiples-Zeile.
+  - Tests c800 bis c823 (Render-Harness), AREA08A in `test/scale.html`.
+  - **Nach dem Review:**
+    - **Aufklappen:** Mit „Fläche“, gebundener Stack-Serie und `axisGroups` ≠ „Aus“ klappt das Visual eine drillbare Kategorie (Jahr › Monat) selbst auf, einmal je Feld-Konstellation; gestapelte Säulen nie (c824). Im Desktop noch nicht verifiziert.
+    - **Dunkles Erscheinungsbild:** Rampe vom AC-Ton zum dunklen Grau statt zu Grau 200 (vorher sechs fast gleiche helle Töne), Werte in den Flächen in der Textfarbe mit dem höheren Kontrast zum Ton (vorher hell auf hell). Stufe c817 entsprechend geändert, Kontrast ≥ 3 geprüft (c826).
+    - **Kappung:** `capOverflow` wirkt nicht auf die Fläche (vorher flache Fläche und flache Summenlinie ohne Bruchzeichen); `fixedMax` erweitert die Skala weiter. Der Schalter ist bei „Fläche“ im Formatbereich verborgen (c824, c825).
+    - **Trennlinien** in Papierfarbe nur über AC- und FC-Stücken; Plan-Stücke behalten ihren Umriss ohne gestrichelten Zickzack (Stufe c805 geändert).
+    - **Seriennamen** neben der letzten Periode mit Werten, wenn die letzten Perioden leer sind (c827). **Hervorhebung** findet eine Periode auch über ihren Blattnamen („Jul“ trifft Jul 2024 und Jul 2025); die Ellipse ohne Summenlinie oder ohne Labels fällt aufs Band zurück (c828).
+    - **Negative Serien:** Werte, die unter der Netto-Summe oder ihrem Punkt lägen, entfallen (Stufe c807 geändert); sind alle Serien negativ, bleibt die Zeile des Paneltitels über der Nulllinie frei (c829). Kommentar-Marker liegen über der Trefferfläche (Stufe c821 geändert).
+    - Tests c824 bis c829.
+    - **Schlussrunde:** Der Schalter „Hierarchie automatisch aufklappen“ steht bei „Fläche“ mit `axisGroups` ≠ „Aus“ in der Gruppe „Bestand & Fluss“ nach „Achsengruppen“ (vorher nur in „Tabelle“, c857b). In c807 saß „549“ (Priority 2, Mai 2024) mit seinem Papierrand auf der Netto-Summe „1.350“: über und unter Summenlabel und Punkt gelten jetzt 4 px Luft statt 2, der Wert entfällt dort (Stufe c807 geändert, c858).
+
+- **B15 · Kumulierte Linie YTD mit gleitender Jahressumme (R12), Monatssäulen und Abstandsmarkern (nach IBCS-Blatt 07C).** Vorher: Die Linie zeigte die kumulierten Werte (YTD) nur als Linien mit Kreisen, R12 gab es nur als eigene Kumulierungsart (ohne Vorgeschichte: der Januar war kein Jahreswert), die Monatswerte verschwanden in der kumulierten Sicht, und der Abstand zum Plan stand nur im Δ-Panel. Nachher, alle Schalter in der neuen Gruppe „Linie“ (Objekt `chart`, nur im Modus Linie sichtbar, Standard aus):
+  - **„Gleitende Jahressumme (R12)“** (`lineR12`, nur mit kumulierter Sicht YTD) zeichnet zusätzlich die Summe der letzten 12 Perioden auf derselben Skala, Name am Linienanfang über **„Name der R12-Linie“** (`lineR12Label`, leer = „R12“, Blatt: „MAT“). Quelle in dieser Reihenfolge: das Feld „Linie“ (fertige R12-Measure, unverändert gezeichnet), sonst aus dem Vorjahr für ein volles Jahr (12 Perioden, Vorjahr in jedem Monat: R12 = Σ PY − PY_YTD + YTD), sonst ein Fenster über mindestens 13 sichtbare Perioden (Linie ab der 12. Periode). Ohne Quelle keine Linie, im Bearbeitungsmodus ein Hinweis. Ist die Basis Plan und dient das Vorjahr nur als R12-Quelle (ohne Doppel-Varianz), entfällt die Vorjahreslinie.
+  - **„Periodensäulen“** (`linePeriodColumns`, `off` | `same`): die unkumulierten Werte als Säulen hinter den Linien, auf derselben Skala und Nulllinie (AC solide, FC schraffiert, PL als versetzter Umriss, PY grau bzw. als Dreieck), Werte über den Säulen; Linienbeschriftungen, die in die Säulen liefen, entfallen dort. Unter 4 px Säulenhöhe keine Säulen und ein Hinweis im Bearbeitungsmodus. Eine eigene Säulenskala (`own`) folgt später.
+  - **„Abstandsmarker“** (`lineGapMarkers`, `off` | `actual` | `end` | `both`): am rechten Rand ein Balken vom Basiswert zum kumulierten Ist am letzten Ist-Monat und vom Basiswert zu AC+FC am Jahresende (schraffiert), dünne Niveaulinien von den Punkten, Δ absolut daneben (Blatt: −192 und +87). Rechts wird Platz reserviert, in Small Multiples deckweit gleich.
+  - **„Punktmarken“** (`lineMarkerShape`, `circle` | `square`) und **„Vergleichslinie beschriften“** (`lineBasisLabels`) wirken in jeder Linie: Quadrate auf dünnen Linien (AC gefüllt, FC schraffiert, PL hohl, keine Strichelung, das Szenario steht an der Marke), Werte der Vergleichslinie auf der Seite weg von der Ist-Linie.
+  - **„Szenario-Kürzel“** (`scenarioLabels`) ist jetzt auch in der Linie sichtbar: AC und FC unter der Achse wie bei den Säulen, dazu das Kürzel am Ende jeder Linie (FC, PL, PY) und an den Periodensäulen.
+  - **Vorlage C21 „Kumulierte Linie mit R12 und Monatssäulen (07C)“** (Galerie-Gruppe Zeitverlauf): orientation=line · comparisonMode=plan · cumulative=true · cumulativeKind=ytd · lineR12 · linePeriodColumns=same · lineGapMarkers=both · lineBasisLabels · lineMarkerShape=square · scenarioLabels · showAbs/showRel/dualVariance=false · showTotal=false.
+  - Verhaltensänderung: Ein Linienbericht mit gespeichertem `scenarioLabels` = true (z. B. von einer Säulen-Vorlage übernommen) zeigt jetzt die Kürzel. Mit irgendeiner Linienoption steht die Ist-Beschriftung an ihrem eigenen Punkt, auf der Seite weg von der Vergleichslinie (vorher über der höchsten Linie, das las sich mit Plan-Quadraten wie ein Planwert). Mit allen Optionen auf Standard zeichnet die Linie SVG-gleich zu 1.55 (Hash aller 485 Harness-Stufen; geändert nur die Galerie-Stufen wegen C21).
+  - Nicht abgebildet: eigene Skala der Monatssäulen (`own`), die Ellipse um −192 (dafür gibt es `highlight`), auf dem Blatt stehen die Linien nicht gestrichelt im FC-Teil, das ist bei Quadraten auch hier so, bei Kreisen bleibt die Strichelung.
+  - Tests c760 bis c774 (Render-Harness).
+  - **Nach dem Review:**
+    - **Bezugskachel Ø, Σ und Rest:** Vorher verlor die Ø-Kachel mit YTD die R12-Linie und die Monatssäulen, zeigte als einzige die PY-Linie mit Kürzel und den falschen Hinweis „Periodensäulen: auf dieser Skala zu klein“; die Σ-Kachel hatte bei R12 aus dem Feld „Linie“ keine R12-Linie. Nachher entstehen Periodenwerte und R12 an den Datenkacheln, bevor die Bezugs- und Rest-Kacheln gebildet werden, und werden dort summiert bzw. gemittelt; PY ist überall gleich ausgeblendet, die Quelle der Kachel ist die ihrer Glieder. Der Säulen-Hinweis erscheint nur, wenn es Säulenwerte gab.
+    - **Bestandszeilen** (Token `stock`): keine R12-Linie, keine Monatssäulen, kein Hinweis (vorher summierte R12 die Bestände und die Säulen wiederholten die Linie).
+    - **R12 aus dem Vorjahr nur für ein Jahr:** zwölf erkannte, verschiedene Monate ab dem Fiskaljahresbeginn. **Verhaltensänderung:** 12 Wochen oder 12 Perioden ohne Monatsnamen bekommen keine R12 aus PY mehr (Hinweis im Bearbeitungsmodus).
+    - **Abstandsmarker gegen Ø** (`multiplesBasis` = `avg`): messen gegen die gezeichnete Vergleichslinie (Plan bzw. Vorjahr) statt gegen den Durchschnitt, ohne Rundungsrest in `data-v`.
+    - **Beschriftung:** Linien-Labels entfallen auch in negativen Säulen und ihren Labels unter null; Marker-Labels weichen Szenario-Kürzeln aus; Kürzel am Linienende rücken rechts neben ein Wert-Label, auf dem sie lägen; die Kommentar-Marke steht über dem Punkt, wenn das Ist-Label darunter steht; beginnt die R12-Linie nicht in der ersten Periode (Fensterquelle), steht ihr Name am Linienende bei den Kürzeln (Platz rechts statt links, Stufe c772 entsprechend).
+    - **Formatbereich:** R12, Periodensäulen, Abstandsmarker, Kumulierungsart und Geschäftsjahresbeginn verschwinden bei `timeAggregation` = `last` (dort läuft nichts auf).
+    - Tests c775 bis c785.
+    - **Jahreswechsel (Schlussrunde):** Über mehrere Geschäftsjahre (24 Monate) zog jede kumulierte Linie einen steilen Strich vom Dezember-YTD zum Januar-YTD. Jetzt bricht die Linie überall dort, wo die laufende Summe neu beginnt (YTD am Fiskaljahresbeginn, QTD an jedem Quartalsanfang), in der Linie mit Optionen (AC, FC, PL, PY) wie in der einfachen Linie; R12 läuft durch, auch eine Ø-Kachel aus kumulierten Gliedern bricht. Stufen c772 und c783 entsprechend geändert. Tests c786 bis c789.
+
+- **B17 · Serienlinien mit Index (nach IBCS-Blatt 07A).** Vorher: Eine im Modus Linie gebundene „Stack-Serie“ ergab keine Linie je Mitglied (die Linie las die Zeilen als eine Reihe), Werte ließen sich nicht auf einen Basistag indexieren, und das Blatt 07A war nicht abbildbar. Nachher, alle Schalter in der Gruppe „Linie“ (Objekt `chart`, nur im Modus Linie sichtbar, Standard aus):
+  - **„Serienlinien“** (`lineSeries`, ausdrücklicher Schalter, nicht automatisch bei gebundener Serie): eine Linie je Mitglied des Felds „Stack-Serie“ über die Kategorien, in einer Linienstärke; das Stück zu einem FC-Punkt gestrichelt, FC-Marken hohl. Serienname mit letztem Wert rechts am Linienende, senkrecht entzerrt. Ohne gebundene Serie bleibt die einfache Linie (Hinweis im Bearbeitungsmodus). Schließt B15 aus: keine kumulierte Sicht (YTD-Knopf gesperrt), R12, Periodensäulen und Abstandsmarker sind ausgeblendet und ohne Wirkung; Δ-Panels, Vorjahr, Plan und Benchmark wirken hier nicht.
+  - **„Index“** (`lineIndex`, `off` | `base100`) und **„Basis-Kategorie des Index“** (`lineIndexBase`, leer = erste Kategorie mit Werten aller Serien): Wert ÷ Basiswert × 100 je Serie, nullbasierte Achse, dünne Linie bei 100, Panel-Titel „Index, 02.01. = 100“, ganzzahlige Werte. Eine Serie ohne Basiswert (leer oder 0) wird nicht gezeichnet, Hinweis im Bearbeitungsmodus.
+  - **„Serienwerte“** (`lineSeriesLabels`, `ends` | `groups` | `all` | `none`, Standard `ends`): mit `groups` und Kategorie-Hierarchie (Monat › Tag) Werte an jedem Gruppenanfang mit einer senkrechten Linie bis zum höchsten Punkt, ohne Hierarchie jeder Punkt nach Platz; Marken nur an beschrifteten Stellen und am Linienende, ein gemeinsamer Wert (die 100 am Basistag) einmal. Die Achse zeigt mit Hierarchie die Monatszeile statt 250 Tageslabels (`axisGroups` ist dafür jetzt auch in der Linie sichtbar).
+  - **„Start-Ende-Marker“** (`lineEndDelta`, Serienliste, `*` = alle): Balken vom Basisniveau zum Endwert am rechten Rand in Gut- bzw. Schlecht-Farbe, mit Index als Δ % (Blatt: −93%), sonst Δ und Δ %.
+  - **„Serienfarben“** (`lineSeriesColor`, `tones` | `palette`): AC-Farbe für die erste bzw. hervorgehobene Serie und abgestufte Grautöne, oder die Gruppenpalette; im Hochkontrast Strichmuster je Serie.
+  - Small Multiples teilen eine Skala; eine Σ-Kachel indexiert die Summen (nicht die Summe der Indizes). Tooltip je Kategorie mit allen Serien (Index und Rohwert), Klick wählt die nächstliegende Linie.
+  - **Vorlage C22 „Serienlinien mit Index (07A)“** (Galerie-Gruppe Zeitverlauf, braucht „Stack-Serie“): orientation=line · lineSeries · lineIndex=base100 · lineSeriesLabels=groups · lineSeriesColor=tones · lineMarkerShape=square · showAbs/showRel/dualVariance=false · cumulative=false · showTotal=false. Die Gruppe Zeitverlauf hat damit neun Kacheln und läuft bei schmaler Galerie in einer zweiten Zeile weiter.
+  - Mit `lineSeries` aus zeichnen alle bestehenden Stufen SVG-gleich (Hash aller 606 Harness-Stufen); geändert nur die Galerie-Stufen wegen C22. Nicht abgebildet: Kommentar-Marken an Serienpunkten; der Endwert steht neben dem Namen statt über dem Punkt.
+  - Tests c860 bis c874 (Render-Harness).
+  - **Nach dem Review:**
+    - **Negativer Basiswert:** Vorher teilte der Index auch durch einen negativen Basiswert (Ergebnis −20 → +13 lief als 100 → −65, Marker „−165 %“ in Schlecht-Farbe, also das Gegenteil der Daten). Jetzt gilt ein Basiswert ≤ 0 wie kein Basiswert: die Serie fehlt, der Hinweis lautet „leer, 0 oder negativ“ (c875).
+    - **Automatische Basis:** die erste Kategorie, in der alle Serien einen Wert über 0 haben (vorher nur „nicht leer“: eine 0 im Januar ließ die Serie ganz fehlen, obwohl der Februar für alle taugte), und zwar eine für alle gezeichneten Kacheln (vorher je Kachel, eine Σ-Kachel konnte gegen einen anderen Tag indexieren als ihre Glieder). Eine genannte Basis darf ein Gruppenname sein („Feb“ bei Monat › Tag = erster Tag im Februar); wird sie nicht gefunden, nennt ein Hinweis im Bearbeitungsmodus die automatische Basis (vorher stiller Rückfall). Stufe c867 nennt die Basis „Jan“ deshalb ausdrücklich (c876, c877, c881).
+    - **Hinweis zur fehlenden Serie** steht in jeder Ansicht (vorher nur im Bearbeitungsmodus, der Leser vermisste eine Serie ohne Erklärung) und in der Titelzeile rechts über dem Plot statt unten rechts auf den Achsenlabels (c867 geändert, c875).
+    - **Σ-, Ø- und Rest-Kachel** behalten die Kategorie-Hierarchie: Monatszeile, Blattlabels und Titel „Index, 01 = 100“ wie die übrigen Kacheln (vorher „Jan · 01“ an jedem Punkt, c878).
+    - **Rechte Spalte bei vielen Serien:** passt sie nicht, entfallen zuerst die Δ-Beschriftungen der Start-Ende-Marker (Balken bleiben), dann rücken die Zeilen bis auf Schrifthöhe zusammen, zuletzt fallen Namen späterer Serien weg; die erste bzw. hervorgehobene bleibt (vorher lagen bei 15 Serien Beschriftungen übereinander, c882). Endet eine Serie früher, führt eine dünne punktierte Linie vom Endpunkt nach rechts (c884). Ein Punkt zwischen zwei Lücken bekommt eine Marke (c891).
+    - **Hochkontrast:** sieben Strichmuster, die Leitserie durchgezogen, die übrigen laufen durch sechs Muster (vorher vier Muster samt dem durchgezogenen, die fünfte Serie sah aus wie die Leitserie, c883).
+    - **Auswahl und Kreuzhervorhebung** sind sichtbar: eine Serie, deren Punkte alle abgeblendet sind, wird blass (Linie, Marken, Endbeschriftung, Marker), eine Kategorie ohne hervorgehobenen Punkt liegt hinter einem Papierschleier (vorher wirkte die Abblendung nur auf unsichtbare Trefferzellen). Ohne Auswahl bleibt das SVG unverändert (c886).
+    - **Formatbereich und Titel:** mit gebundener Serie sind Abweichung absolut, relativ und doppelt, kumulierte Sicht, gleitender Durchschnitt, Gruppentrenner (`groupEvery`), Pin-Form, Δ-Symbole und Szenario-Kürzel ausgeblendet (sie wirkten nicht); der Titel nennt kein „vs. PL, PY“ mehr. Die Beschreibung von „Index“ sagt, dass Referenzlinie und festes Skalen-Maximum mit Index nicht wirken (c887).
+    - **Kleinigkeiten:** Hervorhebung als Ellipse auf einer Serie umkreist ihren Δ-Wert (07A: −93%, c888; vorher zeichnete sie nichts). Ohne Index misst der Start-Ende-Marker ab dem ersten Wert der Serie statt ab der gemeinsamen Basis (c890). Leere Seriennamen (`null` und `""`) bleiben getrennte Serien, `null` heißt „(leer)“ wie im Stapel (c889). „Achsengruppen“ nennt in der Beschreibung die Serienlinien (vier Sprachen).
+    - Tests c875 bis c892 (Σ und Ø mit ungleichen Formen c879, c880; Serie beginnt später c885; Dunkel mit Tonprüfung c892). 930 resjson-Keys je Sprache (neu `Hint_IndexBaseMissing`).
+
+## 1.55.0.0 (2026-11-21, Backlog IBCS-Templates Teil 2)
+
+**Ziel: weitere IBCS-Template-Blätter direkt abbildbar (Stapel 01D, 01E, 02B bis 02E; Differenzmarker 01A, 01B, 05X; Portfolio-Blasen 10A, 10B, 10D; Small Multiples gegen Durchschnitt 13A; Bestand und Fluss 08E bis 08H). Neue Schalter stehen standardmäßig aus; die Verhaltensänderungen (Top N und „Nach AC“ bei Stapelbalken, Planwert an reinen Planperioden) sind genannt.**
+
+- **B10 · Stapel-Struktur (Blätter 01D, 01E, 02B, 02C, 02D, 02E).** Vorher: Stapel gab es nur mit Werten, die Seriennamen standen immer rechts, Balken ließen sich nicht nach Stapelsumme oder erster Serie ordnen, und es fehlte eine Σ-Zeile. Nachher:
+  - **„Stapel-Skala“** (`chart.stackNormalize`, Auswahl „Werte“ | „100 % (Anteile)“, Standard Werte): gestapelte Säulen und Balken zeigen je Kategorie 100 %, die Beschriftungen sind Anteile mit einer Nachkommastelle, der Panel-Titel erhält den Zusatz „Anteile in %“. Die „100 %“-Marke steht bei Säulen über der äußeren Säule (Seite der Seriennamen), bei Balken läuft eine dünne Linie bei 100 % durch alle Zeilen einschließlich der Σ-Zeile, mit „▲ 100 %“ darunter. 100 % gilt nur, wenn nichts Negatives gestapelt ist (nach Top N). Eine Referenzlinie wird als Anteil gelesen (0 bis 100, größere Werte werden nicht gezeichnet); `fixedMax` und `capOverflow` gelten für Anteile nicht.
+  - **Summen-Panel bei 100 %-Balken:** „Summen-Kopfzeile (Σ)“ (`showTotal`, Standard an) zeigt rechts die absoluten Stapelsummen auf eigener Skala, nur wenn die Kachel mindestens 280 px breit ist; bei Small Multiples teilen sich alle Kacheln einen Pixelwert je Einheit. Forecast-Kategorien sind dort schraffiert, Plan-Kategorien umrandet, der Kopf nennt die Szenarien (z. B. „Σ AC · PL“), bei Sortierung nach Summe zusätzlich „(↓)“.
+  - **„Σ-Zeile im Stapel“** (`chart.stackTotalRow`, nur Balken, Standard aus) und **„Beschriftung der Σ-Zeile“** (`chart.stackTotalLabel`, leer = „Σ“, z. B. „World“): Bei Werten eine Legendenzeile mit Summe je Serie (Farbfeld) und Gesamtsumme als „= 3.733“, ohne Summenbalken, weil die Summe nicht auf die Zeilenskala passt; die Serien-Summen erscheinen ganz oder gar nicht (passen sie nicht, nur die Gesamtsumme). Bei 100 % ein 100 %-Balken mit dem Gesamtmix. Die Σ-Zeile summiert nur ein Szenario: Bei gemischten AC-, FC- und PL-Kategorien entfällt sie.
+  - **„Seriennamen (Säulen)“** (`chart.stackLegendPos`, „Rechts neben der letzten Säule“ | „Links neben der ersten Säule“, Standard rechts): Die zweite Option setzt die Seriennamen links neben die erste Säule (IBCS-Blatt 01E).
+  - **Sortierung** (`chart.sortMode`, seit 1.54) bekommt „Nach erster Serie (Stapel)“ (`series`). In Stapelbalken sortiert „Nach AC“ nach der Stapelsumme und „Nach erster Serie (Stapel)“ nach der ersten Serie (bei 100 % nach deren Anteil, Blatt 02E); „(↓)“ in der Legende markiert die sortierte Serie. Rest-Kategorien (Rest, Others, Sonstige, „Rest of …“, Top-N-Rest) bleiben am Ende und kursiv. Die Serienreihenfolge eines Stapels bleibt wie geliefert: Sortierung und Top N ändern weder Farbtöne noch Legendenreihenfolge noch, welche Serie die „erste“ ist.
+  - **Verhaltensänderung (Fix):** Top N (`chart.topN`) bei Stapelbalken rankte bisher einzelne Zellen und erzeugte dabei eine Serie „(leer)“. Jetzt werden ganze Kategorien nach Stapelsumme gereiht, alle Serien-Zellen der Top N bleiben erhalten, und der Rest wird je Serie zu einer Kategorie „Rest (n)“ zusammengefasst. Berichte mit Top N und Stapelbalken sehen dadurch anders aus.
+  - **Zweite Verhaltensänderung:** Ein Bericht aus 1.54 mit Stapelbalken und gespeicherter „Sortierung“ = „Nach AC“ (`sortMode` `ac`) wird jetzt nach der Stapelsumme sortiert (vorher ohne Wirkung auf Stapel).
+  - Stapel mit den neuen Optionen aus zeichnen unverändert (SVG-Hash aller 364 Harness-Stufen verglichen). Noch nicht abgebildet: 02A (Blöcke mit Zwischensummen), Pfeile, Ellipse um ein einzelnes Segment. Außerdem behalten Rest-Zeilen in den Blättern 02B, 02D und 02E ihren Rang (nur „Rest of world“ steht zuletzt), ChartKitchen setzt alle Rest-Zeilen ans Ende (Regel aus B04); auf den Blättern sind bei Rest-Zeilen auch die Zahlen kursiv, hier nur der Name.
+  - Tests c283 bis c289 und c295 bis c299b (Render-Harness).
+- **B09 · Differenzmarker und zweite Überleitung (Blätter 01A, 01B, 05X).** Vorher: Differenzen zwischen zwei Kategorien (z. B. 2025 zu 2026) ließen sich nur über Brücken oder Δ-Spalten zeigen, und die Überleitung nannte nur die Abweichung zur gewählten Basis. Nachher:
+  - **„Differenzmarker“** (`chart.diffMarkers`, Freitext, Format Chart → „Daten & Zeit“, unter „Kategorien hervorheben“): „2025 > 2026“ (oder „→“) zeichnet neben der zweiten Kategorie (auf der Seite weg von der ersten) eine dünne Niveaulinie vom Ende der ersten, einen dicken Balken der Differenz (gut/schlecht-Farbe, schraffiert bei Forecast) und Δ samt Δ % („+12,2 (+12,0%)“). Mehrere Marker mit „;“ getrennt, höchstens 4, unbekannte Namen werden still übersprungen.
+  - „2025 > 2026@Software“ gilt für eine Serie im Stapel (Niveaulinie nur bei der untersten Serie); ein „!“ am Ende lässt Δ % weg („2025 > 2031!“ gibt „−7,0“). Bei 100 %-Stapeln nur Serienmarker (Prozentpunkte), Summen nur ohne negative Segmente, ein reiner Plan-Monat vergleicht auf seinem Planwert. Zielt ein Marker auf die letzte Spalte, wird rechts Platz reserviert (Stapel-Säulen setzen die Seriennamen dann links neben die erste Säule).
+  - **„Zweite Überleitung“** (`chart.bridgeSecondNet`, Standard aus, Gruppe Brücke, bei integrierter Brücke): Mit gebundenem Vorjahr und Plan zeigt ein zweiter Balken neben dem Netto-Callout die Abweichung der Summe zur anderen Basis (z. B. „+4 PY“) mit dünner Niveaulinie, nur wenn die andere Basis jeden Monat mit einem Wert abdeckt.
+  - Bestehende Stufen zeichnen SVG-identisch. Neu dazu „Anteils-Klammer (erste Zeilen)“ (`chart.stackShareBracket`, Zahl, 0 = aus): bei gestapelten Balken eine Klammer um die ersten N Zeilen mit ihrem Anteil an der Gesamtsumme links der Namen (Blatt 02C: France, Switzerland, Germany = 38 % von Direct); Bezug ist die erste Serie, wenn nach ihr sortiert wird, sonst die Stapelsumme; Test c300. Noch nicht abgebildet: Marker per Vergleichsklick im Bericht festhalten.
+  - Tests c290 bis c294.
+  - **Nach dem Review:** Marker auf eine Kategorie in der Mitte, rückwärts (z. B. „Dez > Jan“), auf Balken und neben der Jahressäule liegen nicht mehr über der Nachbarspalte: Der Balken steht auf der Seite weg von der ersten Kategorie, der Text am Rand in reserviertem Platz (auch links und bei Balken unten bzw. oben), sonst über dem Balken und den Säulen darunter (Säulen) oder hinter dem Wert der Zeile (Balken), im Visual. Eine zweite kurze Niveaulinie an der Zielsäule schließt die Klammer wie auf Blatt 01A; Stapel-Säulen setzen die Seriennamen dann links. Δ nutzt die Nachkommastellen der Werte und wird bei sehr kleinem Δ genauer („−0,04M“ statt „−0,0M“); bei 100 %-Stapeln Prozentpunkte („+3,8 PP“) ohne Δ %. Parser: „->“ und „=>“ als Pfeil, „@“ nur hinter dem Pfeil (Kategorien wie „a@b“), Dubletten entfallen, die Grenze von 4 gilt nach dem Auflösen, bei doppelten Kategorienamen der erste. Mehrere Marker in derselben Lücke teilen sich deren Platz: die Balken nebeneinander, die Texte am Rand untereinander, bei Balken in einer Zeile, über einer Säule in der Mitte nur so viele, wie Textzeilen darüber passen (überzählige Marker entfallen); Randplatz höchstens 20 % der Breite, sonst steht der Text über dem Balken; bei negativen Werten liegt der Text unter bzw. links vom Balken; ein winziges Δ bekommt so viele Stellen, bis eine Ziffer ungleich null erscheint; sind beide Ränder belegt, zeigen Stapel-Säulen die Legende oben. Tests c311 bis c316 (zweite Review), Small Multiples reservieren in jeder Kachel gleich viel Platz, Serienmarker beachten die Kappung, Niveaulinien liegen hinter den Säulen, beim Wasserfall-Stil keine Marker. Zweite Überleitung: Platz nur, wenn sie gezeichnet wird, Breite aus dem Text, Balken so breit wie der erste Netto-Balken, durchgezogene Niveaulinie, Text mit Hintergrund. Tests c301 bis c310.
+- **B12 · Portfolio-Blasen (Blätter 10A, 10B, 10D).** Vorher: Die Blasen zeigten nur den Namen, der Wert der
+  Blasengröße stand im Tooltip; die Gruppenfarben kamen fest aus der gedeckten Palette (Orange nicht wählbar); der
+  Radius war bei 22 px gedeckelt und die Deckkraft fest 55 %; ein Vorjahr ging nur als kleiner grauer Startpunkt eines
+  Pfeils ohne eigene Größe; Hervorhebungen bekamen einen Ring. Nachher, im Scatter unter „Scatter / Bubble“:
+  - „Wert der Blasengröße“ (`chart.scatterValueLabels`): Zahl in der Blase, Schrift hell oder dunkel nach Kontrast;
+    passt sie nicht, steht sie hinter dem Namen. Namen stehen dann bevorzugt über der Blase.
+  - „Max. Blasenradius (px)“ (`chart.scatterMaxRadius`, 0 = automatisch) und „Deckkraft der Blasen %“
+    (`chart.scatterBubbleOpacity`, Standard 55). Große Blasen dürfen über den Achsenrand hinausragen.
+  - „Gruppenfarbe 1“ bis „Gruppenfarbe 6“ (`chart.scatterGroupColor1` bis `6`) bei Punktfarbe „Nach Gruppe/Serie“.
+  - Neue Rolle **„Blasengröße VJ (optional)“** (`bubbleSizePrevious`): zusammen mit Vorjahr (Y) und optional
+    „X-Achse VJ“ zeichnet jede Kategorie eine PY-Blase in PY-Grau mit eigener Größe hinter der AC-Blase, auf
+    derselben Größenskala; Legende ● PY ● AC. Liegen PY- und AC-Wert übereinander, entfällt der PY-Wert (Tooltip).
+    Mit Bewegungspfeilen beginnt der Pfeil am Rand der PY-Blase.
+  - „Hervorhebung als Farbe“ (`chart.scatterEmphFill`) mit „Hervorhebungsfarbe“ (`chart.scatterEmphColor`, Standard
+    #0064FF) und optionalem Legendentext (`chart.scatterEmphLabel`, z. B. „Zukäufe 12/25“) statt des Rings.
+  - Bestandsberichte zeichnen SVG-gleich (alle 364 Bestands-Stages per Hash geprüft); einzige sichtbare Änderung
+    ohne neue Optionen: das Feld-Intro nennt die neue Rolle (20 statt 19 Rollen). Tests c400 bis c406.
+  - **Nach dem Review:** Große Blasen bleiben im Visual: Sie dürfen über die Achse ragen, aber nicht über den Rand
+    oder die Titelzeilen; würde eine Blase hinausragen, rückt die Plotfläche auf dieser Seite ein (Achsenursprung
+    bleibt). Der eigene Radius ist auf ein Fünftel der kleineren Plotkante gedeckelt (vorher ein Drittel). Im
+    Play-Modus gibt es keine PY-Blasen mehr in Achsen, Legende und Größenformat; eine PY-Blase außerhalb fester Achsen
+    bestimmt die Größenskala nicht mehr. Werte verschwinden nicht: FC-Blasen zeigen ihren Wert auf der Schraffur, bei
+    langen Namen wird nur der Name gekürzt, ohne Namenslabel steht der Wert allein neben der Blase, ein PY-Wert unter
+    einer AC-Blase steht am PY-Namen („VAB 32,0“). Hochkontrast mit Statusfarbe: Werte lesbar auf gefüllten Blasen.
+    PY-Blasen sind kein eigener Tab-Stopp mehr und werden als „PY“ vorgelesen; „Ellipse“ als Hervorhebung umkreist im
+    Scatter die Blase. Statusfarbe mit PY-Blasen: unwesentliche AC-Blasen mit dunklem Umriss, Legende ohne AC. Neuer
+    Hinweis im Bearbeitungsmodus, wenn „Blasengröße VJ“ ohne Vorjahr oder ohne Blasengröße gebunden ist. Rezepte 10A
+    und 10D mit Größenlegende aus und Mittellinie bei 0,5. Andere Stufen SVG-identisch; Tests c410 bis c422.
+- **B13 · Small Multiples gegen Durchschnitt (Blatt 13A, Teil von 13C).** Vorher: Die Bezugskachel war immer
+  „Σ Gesamt“, stand vorn und streckte als Summe die gemeinsame Skala, bis alle anderen Kacheln flach wurden; die
+  Rest-Kachel hieß fest „Rest (n)“; ein Vergleich mit dem Durchschnitt aller Gruppen brauchte ein Hilfs-Measure.
+  Nachher, im Formatbereich Chart → „Small Multiples“:
+  - „Bezugs- und Rest-Kachel“ (`chart.multiplesAgg`, „Summe“ | „Durchschnitt“, Standard Summe): Der Durchschnitt
+    teilt je Kategorie und Feld durch die Zahl der Kacheln mit Wert (leer zählt nicht als 0), Abweichungen werden
+    über die Paare gemittelt, die Bezugskachel rechnet immer über alle Originalgruppen (nie aus der Rest-Kachel).
+    Sie bleibt im Wertebereich der Kacheln, die Skala wird nicht gestaucht. Eine Periode ist nur dann Forecast,
+    wenn alle Kacheln sie so führen; reine Planjahre bleiben umrandet. Die Nachkommastellen folgen den Daten.
+  - „Position der Bezugskachel“ (`chart.multiplesTotalPos`, erste | letzte Kachel), „Bezugskachel hinterlegen“
+    (`chart.multiplesTotalShade`, grau, im Hochkontrast Rahmen), „Titel der Bezugskachel“ und „Titel der
+    Rest-Kachel“ (`chart.multiplesTotalLabel`, `chart.multiplesRestLabel`, Platzhalter `{n}`, z. B.
+    „Durchschnitt {n} Standorte“, „{n} weitere kleine Standorte“). Leer = „Σ Gesamt“ bzw. „Ø Durchschnitt (n)“
+    und „Rest (n)“. Eine zuletzt stehende Bezugskachel bleibt auch bei mehr als 24 Kacheln sichtbar.
+  - „Abweichungsbasis der Kacheln“ (`chart.multiplesBasis`, „Szenario (PY / PL)“ | „Durchschnitt aller Kacheln (Ø)“,
+    nur Säulen, Balken, Linie ohne Stapel und Brücke): Jede Kachel vergleicht je Kategorie mit dem Durchschnitt aller
+    Gruppen (Panels „ΔØ“ und „ΔØ %“, Achse als einfache Linie). Reine Planjahre vergleichen den Plan mit dem
+    Durchschnitt der Pläne und stehen in Plan-Notation (Δ-Balken umrandet mit blasser Füllung, Pin hohl). Die
+    Bezugskachel zeigt keine Abweichung, die doppelte Abweichung ist aus, eine summierte Rest-Kachel vergleicht
+    mit n × Ø.
+  - Bestehende Stufen zeichneten SVG-identisch (alle 407 Harness-Stufen per Hash verglichen); die Marker
+    `mult-tile`, `mult-ref-bg`, `mult-basis` und `var-plan` erscheinen nur mit gesetzter B13-Option. Noch nicht:
+    nur das Abweichungs-Panel (`varianceOnly`, 13C und 13D vollständig), frei wählbare große Kachel (13B). Tests
+    c500 bis c504 und c510 bis c514.
+  - **Nach dem Review:** Mit Basis Ø entsteht der Durchschnitt vor „Nur Auffälliges“ und vor Top N je Kachel:
+    Beide arbeiten mit ΔØ, der Ø kommt aus allen Kategorien, und eine Sammelzeile („Other (3)“, „Immaterial“)
+    vergleicht mit der Summe der Ø ihrer Mitglieder (vorher bekam z. B. die größte Kategorie einer Kachel den Ø
+    nur der Kacheln, in denen sie Top N war). Mit YTD bleibt die Reihenfolge, dort sind beide aus. Die
+    Summen-Kopfzeile nennt ΔØ und % nur über Ist und Forecast, Planjahre gegen den Plan-Ø zählen nicht mehr mit
+    (ebenso in der automatischen Kernaussage). Durchschnitt bei Stapeln: Ein fehlendes Segment zählt als 0,
+    geteilt wird durch die Kacheln mit dieser Kategorie (der Ø-Stapel ist der Durchschnitt der Stapelsummen und
+    nicht mehr höher als jede Kachel); bei Balken (Strukturachse) zählt eine Kachel ohne die Kategorie als 0,
+    auch für die Basis Ø; ein fehlender Zeitraum (Säulen, Linie) zählt weiter nicht. Mit YTD/QTD/R12 ist die
+    Ø-Kachel der Durchschnitt der kumulierten Gruppen, so passt sie zu ΔØ. Eine summierte Rest-Kachel mit
+    gemischten Ist- und Plan-Mitgliedern vergleicht nur mit dem Ø der Mitglieder, die sie summiert. ΔØ hat nur ab
+    einem Betrag von 10 ganzzahlige Labels, darunter Nachkommastellen statt „+0“/„−0“. Die Bezugskachel unter
+    Basis Ø zeichnet ihre leeren Δ-Panels ohne Titel und Achse, kompakt ohne „· ΔØ %“. Mit Stapeln, zuletzt
+    stehender Bezugskachel und mehr als 24 Gruppen zählen für die Skala genau die gezeichneten Kacheln. Die
+    Option „Abweichungsbasis der Kacheln“ ist bei Stapeln und Brücke ausgeblendet (sie wirkte dort nicht). Zoom
+    findet Bezugs- und Rest-Kachel über ihre Art, auch wenn ein Titel einem Gruppennamen gleicht; „(+n weitere)“
+    ist lokalisiert (`Label_MoreTiles`).
+  - **Verhaltensänderung (Review):** Reine Planperioden (kein Ist, kein Forecast, nur PL-Umriss) tragen jetzt
+    ihren Planwert als Beschriftung über dem Umriss, bei Säulen und Balken, auch ohne Small Multiples (Blatt 13A:
+    „79“ in 2028). Mit „Szenario-Kürzel“ steht zusätzlich „PL“ unter der ersten Planperiode und, wenn die
+    Planperioden am Ende stehen, ein dünner Trennstrich AC | PL unter der Achse. Betroffen sind Berichte mit
+    Planmonaten ohne Ist und ohne Forecast, z. B. Vorlage C03 mit Plan bis Dezember (Harness c124, c222 bis
+    c234) und Blatt-01B-Säulen mit Planjahren (c291). Die übrigen Bestandsstufen zeichnen SVG-identisch (441
+    Stufen per Hash verglichen). Tests c520 bis c532.
+- **B11 · Bestand-Fluss-Modus, Teil 1 (Blätter 08E, 08F, 08G, 08H).** Vorher: Bestände mit Zu- und Abflüssen (Kasse,
+  Personal, Lager) gingen nur als Behelf aus drei Kacheln mit getrennten Skalen; der Stapel zeigte Plan-Tage solide, es gab
+  keine Fläche unter dem Bestand, kein Netto-Panel und keine gruppierte Zeitachse. Nachher:
+  - Neuer Chart-Typ **„Bestand & Fluss (Zeit)“** (`chart.orientation = stockflow`) mit eigenem Renderer: oben der Netto-Fluss
+    je Periode (neutral grau, mit Vorzeichen), darunter im selben Pixelmaßstab die Zuflüsse über und die Abflüsse unter der
+    Nulllinie (Abfluss in der AC-Farbe, Zufluss heller, mehrere Arten je Seite gestapelt) und der Bestand als Linie mit
+    Fläche bis null, Punkte am Periodenende plus Anfangsbestand am Beginn der ersten Periode. AC solide, FC schraffiert,
+    PL hohl bzw. getönt, wie im Stapel (B06), für Säulen, Punkte und Fläche; negative Flächenstücke rosa.
+  - **Datenvertrag:** Langformat über die vorhandenen Rollen. Die Rolle „Stack-Serie“ trägt Flussarten und Bestandsgröße
+    („Cash in“, „Cash out“, „Cash at hand“), die Rolle „Waterfall-Typ“ neue Token je Zeile: `stock` (Aliasse `bestand`,
+    `balance`), `inflow` (`zufluss`), `outflow` (`abfluss`); ohne Token entscheidet das Vorzeichen. Die kurzen Aliasse
+    `in`, `out`, `level` gibt es bewusst nicht. Zweitweg für den Bestand: die Linien-Measure. Netto und Anfangsbestand
+    rechnet das Visual. Die Token gelten nur in diesem Modus; als reine Flag-Token bleibt der Zeilentyp leer, andere Modi
+    zeichnen unverändert.
+  - **Zeitachse:** bei einer Kategorie-Hierarchie (z. B. Jahr, Woche, Tag) bis zu zwei Gruppenzeilen unter dem ersten
+    Mitglied, Trennlinien durch alle Panels, die oberste Ebene kräftiger; an Szenariogrenzen die AC|FC|PL-Trennlinie.
+  - **Neue Optionen** (Gruppe „Bestand & Fluss“, nur in diesem Modus sichtbar): `sfNet` (Netto-Panel), `sfNetLabel`
+    (Beschriftung, leer = „Netto“), `sfArea` (Fläche), `sfNegTint` (Negativtönung), `sfOpening` (Anfangsbestand),
+    `sfStockAt` (Ende | Mitte der Periode), `axisGroups` (aus der Hierarchie | aus). Summenkopf: Σ Zufluss · Σ Abfluss ·
+    Netto · Endbestand (nicht die Summe der Bestände). YTD ist im Modus gesperrt. Tooltip je Periode mit Zufluss, Abfluss,
+    Netto und Bestand; ein Klick wählt alle Zeilen der Periode. Small Multiples teilen eine Skala.
+  - **Vorlage C20 „Bestand und Fluss“** (Galerie „Zeitverlauf“): orientation=stockflow · sfNet · sfArea · scenarioLabels ·
+    showTotal aus · highlightStyle Ellipse.
+  - Bestandsberichte zeichnen SVG-gleich (alle 407 bisherigen Harness-Stufen per Hash geprüft); geändert sind nur die Vorlagen-Galerie
+    und die Tour-Karte, die sie öffnet (Kachel C20). Tests c600 bis c613. Noch offen (Teil 2 und 3): letzter Wert statt
+    Summe in YTD, Jahressäule und Tabellenbaum (`timeAggregation`), Zoom der Flüsse bei großem Bestand (`sfFlowZoom`,
+    08G), Achsengruppen auch in Säulen und Linie, ΔBestand gegen PL oder PY, Parität in der dwg-App.
+  - **Nach dem Review:** Σ-, Ø- und Rest-Kachel der Small Multiples behalten Bestand, Abflüsse und die gruppierte
+    Zeitachse (vorher wurden in der Ø-Kachel Bestand und Abflüsse zu Zuflüssen, die Kacheln schrumpften, und alle
+    Gesamtkacheln verloren Jahresgruppen und Trennlinien). Der Bestand der Σ- und Rest-Kachel ist die Summe, in
+    der Ø-Kachel das Mittel über die Kacheln mit einem Bestand; ein fehlender Fluss zählt im Ø als 0 (Stapelregel
+    aus B13). Das gilt auch für den Bestand aus der Linien-Measure. Mit gebundener Spaltengruppe oder Trend bleiben
+    Bestand und Abflüsse erhalten (vorher alles Zuflüsse ohne Bestand). Top N der Kacheln reiht nach den Flüssen,
+    nicht nach den Beständen. Ein übrig gebliebenes „AC + FC im selben Monat“ wirkt im Modus nicht mehr (vorher
+    blähte es Bestand und Flüsse auf, wenn AC und FC geliefert wurden). Plan-Säulen sind deckend: Zufluss weiß mit
+    Umriss, Abfluss sehr hellgrau, die Fläche scheint nicht mehr durch. Die kräftige Jahreslinie steht auch dort,
+    wo sie mit einer Szenariogrenze zusammenfällt (08E, 08H), Szenariogrenzen sind durchgezogen. Beschriftung wie auf
+    den Blättern: Flüsse bei schmalen Perioden etwa jede dritte (08F), bei breiten alle, Bestände nur die
+    Kernpunkte; optionale Beschriftungen weichen Markern und Bestandslinie, eine Ellipse berührt den Marker nicht.
+    Ein Tab-Stopp je Periode (vorher zwei). Der Titel nennt nur die gezeichneten Szenarien („AC, FC, PL“), auch
+    mit gebundenem Vorjahr. Hochkontrast: Abflüsse in Tinte gefüllt, Zuflüsse im Mittelton. Im Bearbeitungsmodus
+    ein Hinweis, wenn eine Periode mit Ist oder Forecast nur Plan-Flüsse hat (`Hint_StockFlowMixed`, diese Flüsse
+    werden nicht gezeichnet). Sehr kleine Kacheln zeigen den Platzhinweis, Szenario-Kürzel ohne Platz entfallen.
+    Tooltip „Szenario“ lokalisiert (`Tooltip_Scenario`). Hinweis zu den Token: `stock`, `bestand`, `balance`,
+    `inflow`, `zufluss`, `outflow`, `abfluss` sind reine Flag-Token; ein Bericht, der sie in anderen Modi als Freitext
+    in der Rolle „Waterfall-Typ“ führt, zeichnet unverändert, aber besteht die Rolle nur aus solchen Zellen, schlägt
+    Smart-Start keinen GuV-Wasserfall mehr vor. Tests c620 bis c632; geändert sind nur die Bestand-Fluss-Stufen
+    c600 bis c613 (alle übrigen 457 Stufen SVG-gleich).
+
+## 1.54.0.0 (2026-11-19, Backlog IBCS-Templates)
+
+**Ziel: mehr IBCS-Template-Blätter direkt abbildbar. Neue Schalter stehen standardmäßig aus;
+Verhaltensänderungen sind je Punkt genannt.**
+
+- **B01 · Vorlagen C14 bis C18 für Blätter, die schon konfigurierbar waren.** Vorher: 04A bis 04C, 06E und 10F
+  ließen sich nur mit dem richtigen Satz an Einzel-Properties bauen; die Galerie zeigte sie nicht. Nachher: je
+  Blatt eine Vorlage in Formatbereich und Hub-Galerie (neue Gruppe „Rangfolgen gegen Plan“):
+  C14 Balkentabelle nach ΔPL (04A), C15 nach ΔPL % (04B), C16 nach AC (04C), C17 Kategorie-Brücke waagerecht
+  (06E), C18 Abweichungs-Scatter ΔPY % gegen ΔPL % (10F); C19 siehe B05. C07 und C11 bleiben reserviert.
+  - Neue Option **Chart → Tabelle → „Σ-Zeile als Szenario-Legende“** (`tableTotalLegend`). Vorher stand die Σ-Zeile
+    als langer Summenbalken auf derselben Skala, die Zeilenbalken schrumpften auf ein Fünftel der Spalte. Nachher
+    zeigt die Σ-Zeile ■ AC □ PL (grau PY) mit den Summen, die Zeilenbalken nutzen die volle Breite; Δ-Balken und
+    Δ%-Pin der Σ-Zeile bleiben.
+  - Vorlagen dürfen Properties anderer Objekte setzen (C18: Referenzlinien bei 0 in `scale`) und die
+    Spaltensortierung `tableSort` (C14 bis C16); beides in demselben Speichervorgang.
+  - Vorlagenwechsel räumt auf: Einstellungen der vorherigen Vorlage, die die neue nicht nennt, gehen auf ihren
+    Standard zurück (vorher blieben z. B. die Referenzlinien von C18 in C09 stehen und verschoben die Quadranten).
+  - Tests c258 bis c266.
+- **B05 · Jahressäule mit eigener Skala (Blätter 03A, 03B).** Vorher: Das Monatsbild mit Jahressumme ging nur als
+  zweite Kachel, ein Skalenband über zwei Visuals gab es nicht, und die Σ-Kopfzeile nannte die Jahreszahl nur als Text.
+  Nachher: „Jahressäule (eigene Skala)“ (`chart.yearColumn`) setzt rechts neben die Monate eine Σ-Säule AC + FC (FC
+  schraffiert) gegen PY bzw. PL auf einem runden Bruchteil der Monatsskala (z. B. ×0,1); ein blaues Band beim selben
+  Wert in Monaten und Jahressäule, verbunden über die Lücke, macht den Skalenwechsel sichtbar. ΔBasis und ΔBasis % der
+  Jahressumme stehen in den Abweichungs-Panels auf der Monats-Δ-Skala. Dazu `chart.yearColumnLabel` (z. B. „2025“) und
+  `chart.scenarioLabels` (AC/FC an Achse und Jahressäule). Neue Vorlage C19 „Säulen gegen Plan mit Jahressäule“ (03B).
+  Monate und Jahr stehen auf derselben Nulllinie (auch bei Verlustmonaten); fehlt die Basis für einzelne Monate,
+  rechnet die Säule über die Monate mit Basis und zeigt „2025 (9/12)“. Ein Jahres-Δ über dem Vierfachen der
+  Monats-Δ läuft mit dem Faktor der Jahressäule („×0,1“ am Balken).
+  Tests: Skalen-Suite YC03A/YC03B (Pixelmessung), Nulllinie, Teilsumme, Dual-Varianz, großes Δ, Small Multiples und
+  sechs Rückfälle (SVG gleich wie ohne Option), Render c267. Fable-Review: zwei Blocker und alle Major-Befunde behoben.
+- **B14 · Kleinteile.** Neu „Art der Hervorhebung“ (`chart.highlightStyle`): Ellipse um die Zahlen hervorgehobener
+  Kategorien statt Band (IBCS-Blätter 04A, 06E). Margen-Werte der Tabelle, die auf null runden, zeigen „0,0 %“ statt
+  „−0,0 %“, wie die übrigen Werte; Abweichungen behalten ihr Vorzeichen. Tests c281, c282.
+- **B06 · Szenario-Notation im Stapel (Blatt 01C).** Vorher: Gestapelte Säulen und Balken füllten jedes Segment voll,
+  ein Forecast sah aus wie ein Ist, Plan-Monate blieben leer, Referenzlinie, Trennlinie alle N Kategorien und
+  Kommentar-Marker fehlten im Stapel. Nachher: Forecast-Segmente schraffiert in der Tönung ihrer Serie, Plan-Monate als
+  getönter Umriss mit eigener Stapelsumme, gestrichelte Trennlinien zwischen AC, FC und PL, Szenario-Kürzel optional,
+  Referenzlinie, Gruppen-Trennlinien und Kommentar-Marker auch im Stapel. Stapel ohne Forecast, ohne Plan für Monate
+  ohne Ist, ohne Referenzlinie, ohne „Trennlinie alle N“ und ohne Kommentar-Measure zeichnen unverändert (SVG-Vergleich aller
+  345 Bestands-Stages). Verhaltensänderung: (1) Ein Plan, der für zukünftige Monate ohne Ist gebunden ist, erscheint jetzt als
+  Plan-Umriss im Stapel (die Skala kann auf die Plan-Summen wachsen, die Direktbeschriftung rückt an die letzte Plan-Säule);
+  (2) eine gesetzte Referenzlinie oder „Trennlinie alle N“, die im Stapel bisher wirkungslos war, wird jetzt gezeichnet (die Skala
+  schließt die Referenzlinie ein); (3) ein gebundenes Kommentar-Measure zeigt nummerierte Marker an den Segmenten (auf
+  Kategorie-Ebene wiederholt sich ein Kommentar je Serie). Gruppen-Trennlinien entfallen dort, wo schon eine
+  Szenario-Trennlinie steht; der Titel nennt nur vorkommende Szenarien. Fable-Review: Kommentar-Marker neben statt über
+  Beschriftungen, Titel ohne AC bei reinem Plan/Forecast, Schraffur-Ids je Tönung, aria-Text für FC/PL, Hochkontrast-Halo.
+  Tests c275 bis c280, c278b bis c278d.
+- **B04 · Sortierung nach |Δ|, Δ, Δ % oder AC mit fester Rest-Zeile (Blätter 06F, 06G, 06H, 04A bis 04C).**
+  Vorher: „Nach Wirkung sortieren“ war ein Schalter, nur nach |Δ| und nur in Brücken; eine Datenkategorie „Others“
+  oder „Rest of USA“ wurde mitsortiert. Nachher: „Sortierung“ (neue Property `chart.sortMode`) wählt Aus, |Δ|, Δ
+  vorzeichenbehaftet, Δ % oder AC, in Kategorie-Brücke, Wasserfall-Brücke und jetzt auch in Balken. Rest-Zeilen (Rest,
+  Other, Others, Sonstige, Übrige, „Rest of …“, Top-N-Rest; Regel des P&L Statement) bleiben kursiv am Ende, auch bei
+  der Spaltensortierung der Tabelle. Das alte `chart.sortByImpact` bleibt als ausgeblendeter Schalter: Berichte bis 1.53 zeichnen
+  unverändert (Hash-Vergleich), bis „Sortierung“ gesetzt wird. Rest-Bezeichnungen müssen der ganze Name sein
+  („Sonstige betriebliche Erträge“ bleibt ein Konto); Top N nimmt benannte Rest-Zeilen in die Rest-Zeile auf.
+  Tests c268 bis c274.
+
 
 ## 1.53.0.0 (2026-10-24)
 
